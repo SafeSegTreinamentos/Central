@@ -683,6 +683,7 @@ async function buscarNoCatalogoCursos(nomeCurso) {
   const normaliza = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   return catalogoCursosCache.find(c => normaliza(c.nome) === normaliza(nomeCurso)) || null;
 }
+const CARGA_PADRAO_MODELOS = {"NR 05 - Comissão Interna de Prevenção de Acidentes e Assédio [Grau de Risco 1]": "08 Horas", "NR 05 - Comissão Interna de Prevenção de Acidentes e Assédio [Grau de Risco 2]": "12 Horas", "NR 05 - Comissão Interna de Prevenção de Acidentes e Assédio [Grau de Risco 3]": "16 Horas", "NR 05 - Comissão Interna de Prevenção de Acidentes e Assédio [Grau de Risco 4]": "20 Horas", "NR 06 - Equipamentos de Proteção Individual": "04 Horas", "NR 10 - Segurança Elétrica em Instalações e Serviços": "40 Horas", "NR 10 - Treinamento em Segurança para Intervenções em Instalações Elétricas Energizadas de Alta Tensão no SEP": "40 Horas", "NR 11 - Operador de empilhadeira": "16 Horas", "NR 11 Ponte Rolante": "16 Horas", "NR 11 - Operador de Transpaleteira": "08 Horas", "NR 12 - Treinamento em Segurança no Trabalho em Máquinas e Equipamentos": "08 Horas", "NR 17 - Ergonomia": "04 Horas", "NR 18 - Treinamento Inicial na Indústria da Construção": "04 Horas", "NR 20 - Inflamáveis e Combustíveis - Básico Classe I": "04 Horas", "NR 20 - Inflamáveis e Combustíveis - Básico Classe II": "06 Horas", "NR 20 - Inflamáveis e Combustíveis - Básico Classe III": "08 Horas", "NR 33 - Espaços Confinados (Autorizados e Vigias) Formação": "16 Horas", "NR 33 - Treinamento em espaços confinados (Trabalhadores Autorizados e Vigias)": "16 Horas", "NR 33 - Espaços Confinados (Supervisor de Entrada) Formação": "40 Horas", "Treinamento Trabalho a Quente NR-34": "08 Horas", "NR 35 - Treinamento de Trabalho em Altura": "08 Horas", "NR 01 - Integração / Treinamento Introdutório": "04 Horas", "LOTO - Bloqueio e Etiquetagem de Fontes de Energia": "04 Horas", "Primeiros Socorros": "08 Horas", "Direção Defensiva": "08 Horas", "NR 33 - Treinamento em Espaços Confinados - PERIÓDICO (Trabalhadores Autorizados e Vigias)": "08 Horas", "NR 33 - Treinamento em Espaços Confinados - PERIÓDICO (Supervisor de Entrada)": "08 Horas"};
 document.getElementById('fCurso').addEventListener('change', async e=>{
   const v=e.target.value;
   if (!v) return;
@@ -692,6 +693,10 @@ document.getElementById('fCurso').addEventListener('change', async e=>{
   if (cursoDoCatalogo) {
     document.getElementById('fCarga').value = cursoDoCatalogo.ch || cursoDoCatalogo.carga || '';
     document.getElementById('fConteudo').value = cursoDoCatalogo.prog || cursoDoCatalogo.conteudo || '';
+  } else if (CARGA_PADRAO_MODELOS[v]) {
+    // curso com modelo mas ainda sem cadastro igual no Catálogo — usa a
+    // carga horária do modelo de certificado (Modelos 2027)
+    document.getElementById('fCarga').value = CARGA_PADRAO_MODELOS[v];
   }
 });
 
@@ -1521,16 +1526,20 @@ window.atualizarCursosDoInstrutor = async function() {
       } catch (e) { console.error('Erro ao buscar Catálogo de Cursos:', e); }
     }
     const normalizaNomeCurso = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-    const nomesAtivosNoCatalogo = catalogoCursosCache
-      ? new Set(catalogoCursosCache.filter(c => c.ativo !== false).map(c => normalizaNomeCurso(c.nome)))
-      : null;
+    // CORRIGIDO — antes o curso só aparecia se o nome em Modelos fosse
+    // IDÊNTICO ao nome no Catálogo; qualquer diferença de escrita escondia o
+    // curso. Agora todo curso com modelo aparece, e só some se estiver
+    // marcado como INATIVO no Catálogo.
+    const nomesInativosNoCatalogo = catalogoCursosCache
+      ? new Set(catalogoCursosCache.filter(c => c.ativo === false).map(c => normalizaNomeCurso(c.nome)))
+      : new Set();
 
     const alvo = chaveCombinacaoInstrutores([instrutorAtual, ...auxiliaresAtuais]);
     const cursosDoInstrutor = modelosCache
       .filter(m => chaveCombinacaoInstrutores(m.instrutor) === alvo)
       .map(m => m.curso)
       .filter(Boolean)
-      .filter(curso => !nomesAtivosNoCatalogo || nomesAtivosNoCatalogo.has(normalizaNomeCurso(curso)));
+      .filter(curso => !nomesInativosNoCatalogo.has(normalizaNomeCurso(curso)));
     const cursosUnicos = [...new Set(cursosDoInstrutor)].sort();
 
     const rotuloCombo = auxiliaresAtuais.length > 0 ? `${instrutorAtual} + ${auxiliaresAtuais.join(' + ')}` : instrutorAtual;
