@@ -231,13 +231,30 @@
   // ---------- Regenerar certificado de UM aluno, sem mexer nos outros ----------
   const CERT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz55Li88oyroPtFH1iTOV2nR58-xbuUAMkGcyb6GRzM3S6KQNARj7Sxvi1mZShhPg-WRg/exec';
 
+  // Nenhuma etapa pode travar a fila pra sempre: se passar do tempo,
+  // desiste daquela etapa e segue pro próximo aluno.
+  function comTimeout_(promessa, ms, rotulo) {
+    return Promise.race([
+      promessa,
+      new Promise((_, rej) => setTimeout(() => rej(new Error(rotulo + ' demorou mais de ' + Math.round(ms/1000) + 's')), ms))
+    ]);
+  }
+
   async function chamarScriptCertificados(payload) {
-    const res = await fetch(CERT_APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 300000); // Apps Script tem limite de 6 min
+    try {
+      const res = await fetch(CERT_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      return await res.json();
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('o servidor de certificados não respondeu em 5 minutos');
+      throw e;
+    } finally { clearTimeout(t); }
   }
 
   // Mesma lógica do Gerador de Turmas — turma sem empresa (Aberta) vai
@@ -288,14 +305,17 @@
       reaproveitarNumero: true // reutiliza o mesmo CONT já existente, em vez de criar um novo
     });
 
-    if (resultado && resultado.aviso) { alert('⚠️ ' + resultado.aviso); }
+    // aviso NÃO usa alert aqui — alert pausa a fila inteira até alguém clicar OK
+    if (resultado && resultado.aviso) console.warn('Aviso do gerador:', resultado.aviso);
     if (!resultado || !resultado.sucesso) {
       return { sucesso: false, erro: resultado ? resultado.erro : 'sem resposta do servidor' };
     }
 
-    // sincroniza com o Firestore, igual o Gerador de Turmas já faz na emissão normal
+    // sincroniza com o Firestore, igual o Gerador de Turmas já faz na emissão normal.
+    // Com limite de tempo: o addDoc do Firestore fica esperando PARA SEMPRE
+    // quando a conexão cai — era isso que travava a fila depois do 1º aluno.
     if (window.__firestore) {
-      try {
+      try { await comTimeout_((async () => {
         const { db, collection, addDoc, updateDoc, doc, getDocs } = window.__firestore;
         const empresaIdParaGravar = turma.empresaId || await obterOuCriarEmpresaNaoAlocados_();
         if (empresaIdParaGravar) {
@@ -329,12 +349,13 @@
             });
           }
         }
-      } catch (errFs) {
+      })(), 30000, 'Gravar no Portal (Firestore)'); } catch (errFs) {
         console.error('Erro ao sincronizar certificado com o Firestore:', errFs);
+        return { sucesso: true, numero: resultado.numero, aviso: 'PDF gerado e planilha ok, mas não gravou no Portal: ' + errFs.message, avisoPlanilha: resultado.aviso };
       }
     }
 
-    return { sucesso: true, numero: resultado.numero };
+    return { sucesso: true, numero: resultado.numero, aviso: resultado.aviso };
   }
 
   window.regenerarCertificado = async function(turmaId, alunoIndex) {
@@ -353,6 +374,7 @@
       const resultado = await gerarCertificadoParaAlunoNucleo_(turma, aluno);
       if (resultado.sucesso) {
         btn.textContent = '✅ Gerado (CONT ' + resultado.numero + ')';
+        if (resultado.aviso) alert('⚠️ ' + resultado.aviso);
         setTimeout(() => { btn.disabled = false; btn.textContent = textoOriginal; }, 4000);
       } else {
         alert('Erro ao gerar: ' + resultado.erro);
@@ -386,13 +408,14 @@
 
     let sucessos = 0;
     const falhas = [];
+    const avisos = [];
 
     for (let i = 0; i < aprovados.length; i++) {
       const { aluno } = aprovados[i];
       btn.textContent = `Gerando ${i + 1}/${aprovados.length} — ${aluno.nome}...`;
       try {
         const resultado = await gerarCertificadoParaAlunoNucleo_(turma, aluno);
-        if (resultado.sucesso) sucessos++;
+        if (resultado.sucesso) { sucessos++; if (resultado.aviso) avisos.push(`${aluno.nome}: ${resultado.aviso}`); }
         else falhas.push(`${aluno.nome}: ${resultado.erro}`);
       } catch (err) {
         falhas.push(`${aluno.nome}: ${err.message}`);
@@ -405,6 +428,9 @@
     let resumo = `✅ ${sucessos} de ${aprovados.length} certificado(s) gerado(s) com sucesso.`;
     if (falhas.length > 0) {
       resumo += `\n\n⚠️ Falharam:\n` + falhas.join('\n');
+    }
+    if (avisos.length > 0) {
+      resumo += `\n\nℹ️ Avisos:\n` + avisos.join('\n');
     }
     alert(resumo);
   };
