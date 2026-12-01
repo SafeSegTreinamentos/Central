@@ -637,6 +637,7 @@
       });
       const resultado = await res.json();
       if (resultado && resultado.sucesso) {
+      if (resultado && resultado.aviso) { alert('⚠️ ' + resultado.aviso); }
         registrarAuditoria('regenerar_certificado', { colaborador: nome, curso, cont: resultado.numero });
 
         // NOVO — atualiza o Firestore com o link do PDF novo (antes, o

@@ -197,7 +197,10 @@ table.tbl td input{padding:6px 8px;font-size:13px;}
     // Expõe o Firestore pro script de baixo (não-module) conseguir usar —
     // scripts type="module" não compartilham escopo com <script> normal,
     // então isso precisa ficar disponível via window.
-    window.__firestore = { db, collection, getDocs, addDoc, doc, updateDoc, setDoc };
+    window.__firestore = { db, collection, getDocs, addDoc, doc, updateDoc, setDoc, deleteDoc };
+    // Assim que o Firestore conecta, puxa as turmas de lá pro navegador —
+    // turma criada em outro aparelho passa a aparecer (e a ser editável) aqui
+    if (window.mesclarTurmasDoFirestore) window.mesclarTurmasDoFirestore().then(()=>{ try{ renderHistorico(); }catch(e){} });
 
     // Busca a lista real de instrutores cadastrados e popula tanto o
     // dropdown do responsável quanto a lista de auxiliares. Se não achar
@@ -512,6 +515,26 @@ async function sincronizarTurmasComFirestore(list){
     toast('⚠️ Turma salva localmente, mas não sincronizou com a nuvem — a aba "Turmas" pode não mostrar ela ainda. Erro: ' + e.message);
   }
 }
+// Traz as turmas do Firestore (fonte de verdade) pro localStorage. Turma que
+// só existe na nuvem é adicionada; se existe nos dois, fica a versão mais nova.
+window.mesclarTurmasDoFirestore = async function(){
+  if (!window.__firestore) return;
+  try{
+    const { db, collection, getDocs } = window.__firestore;
+    const snap = await getDocs(collection(db, 'turmas'));
+    const local = loadTurmas();
+    const porId = new Map(local.map(t=>[String(t.id), t]));
+    let mudou = false;
+    snap.forEach(d=>{
+      const t = d.data(); if(!t || t.excluida) return;
+      const id = String(t.id || d.id);
+      const l = porId.get(id);
+      const tNova = (t.updatedAt||t.createdAt||'') > ((l&&(l.updatedAt||l.createdAt))||'');
+      if(!l || tNova){ porId.set(id, { ...t, id }); mudou = true; }
+    });
+    if(mudou) localStorage.setItem(LS_TURMAS, JSON.stringify([...porId.values()]));
+  }catch(e){ console.error('Não consegui puxar turmas do Firestore:', e); }
+};
 function loadSeq(){ try{ return JSON.parse(localStorage.getItem(LS_SEQ)||'{}'); }catch(e){ return {}; } }
 function saveSeq(obj){ localStorage.setItem(LS_SEQ, JSON.stringify(obj)); }
 
@@ -1134,8 +1157,17 @@ async function buildLocalTurma(f, status){
 }
 async function updateLocalTurma(id, f, status){
   const list = loadTurmas();
-  const idx = list.findIndex(t=>t.id===id);
-  if(idx===-1) return null;
+  let idx = list.findIndex(t=>t.id===id);
+  if(idx===-1 && f && f.id) idx = list.findIndex(t=>t.id===f.id);
+  if(idx===-1){
+    // Turma não estava neste navegador (criada em outro aparelho, cache
+    // limpo ou id trocado pela nuvem). Antes devolvia null e o Salvar/Gerar
+    // quebrava com "Cannot read properties of null". Agora cria a entrada.
+    const nova = { createdAt:new Date().toISOString(), ...f, status, updatedAt:new Date().toISOString() };
+    list.unshift(nova);
+    await saveTurmas(list);
+    return nova;
+  }
   list[idx] = { ...list[idx], ...f, status, updatedAt:new Date().toISOString() };
   await saveTurmas(list);
   return list[idx];
@@ -1276,8 +1308,9 @@ document.getElementById('btnLimparForm').addEventListener('click',()=>{
 
 /* Carrega uma turma existente (rascunho ou gerada) de volta no formulário para continuar editando */
 async function editarTurma(id){
-  const t = loadTurmas().find(x=>x.id===id);
-  if(!t) return;
+  let t = loadTurmas().find(x=>String(x.id)===String(id));
+  if(!t){ await window.mesclarTurmasDoFirestore(); t = loadTurmas().find(x=>String(x.id)===String(id)); }
+  if(!t){ toast('Não achei essa turma neste aparelho nem na nuvem — clique em "Sincronizar com a nuvem" e tente de novo.'); return; }
   currentTurmaId = t.id;
   currentTurmaCodigo = t.codigo;
   document.getElementById('fInstrutor').value = t.instrutor||'Deverson R. F. Pomerenk';
@@ -1317,6 +1350,7 @@ async function renderHistorico(){
       await cloudGet({action:'list'});
     }catch(e){ }
   }
+  await window.mesclarTurmasDoFirestore();
   const list=loadTurmas();
   const box=document.getElementById('histList');
   const q=(document.getElementById('histSearch').value||'').toLowerCase();
@@ -1343,7 +1377,7 @@ async function renderHistorico(){
           <div class="meta">${t.curso} · ${t.tipo} · ${t.alunos.length} aluno(s) (${(t.alunos||[]).filter(a=>a.aprovado).length} aprovado(s)) · ${t.dias.length} dia(s) · ${t.empresa||'sem empresa'}${t.dias&&t.dias[0]?' · '+formatDateBR(t.dias[0].date):''}</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${t.status==='rascunho' ? `<button class="btn secondary small" onclick="editarTurma('${t.id}')">✏️ Continuar editando</button>` : ''}
+          <button class="btn secondary small" onclick="editarTurma('${t.id}')">✏️ ${t.status==='rascunho'?'Continuar editando':'Editar'}</button>
           <a href="turmas.html?turmaId=${t.id}" class="btn secondary small" style="text-decoration:none;">✅ Nota/Aprovação</a>
           <button class="btn small" onclick="emitirCertificadosDaTurma('${t.id}')">📄 Emitir certificados</button>
           ${t.pdfUrl ? `<a class="btn secondary small" href="${t.pdfUrl}" target="_blank" rel="noopener">Abrir PDF</a>` : ''}
@@ -1559,7 +1593,8 @@ async function obterOuCriarEmpresaNaoAlocados_() {
 }
 
 async function emitirCertificadosDaTurma(id, somenteNomes){
-  const t = loadTurmas().find(x=>x.id===id);
+  let t = loadTurmas().find(x=>String(x.id)===String(id));
+  if(!t){ await window.mesclarTurmasDoFirestore(); t = loadTurmas().find(x=>String(x.id)===String(id)); }
   if(!t){ toast('Turma não encontrada'); return; }
   if(!t.alunos || t.alunos.length===0){ toast('Essa turma não tem aluno cadastrado'); return; }
 
@@ -1604,6 +1639,7 @@ async function emitirCertificadosDaTurma(id, somenteNomes){
       });
       if(resultado && resultado.sucesso){
         sucesso++;
+      if (resultado && resultado.aviso) { alert('⚠️ ' + resultado.aviso); }
         const item = { nome: aluno.nome, cpf: aluno.cpf, url: resultado.url, instrutor: t.instrutor, instrutoresAuxiliares: t.instrutoresAuxiliares || [] };
         emitidos.push(item);
 
@@ -1870,6 +1906,10 @@ async function deleteTurma(id){
     try{ await cloudPost({action:'deleteTurma', id}); }
     catch(e){ toast('Erro ao excluir na nuvem: '+e.message); }
   }
+  if (window.__firestore && window.__firestore.deleteDoc) {
+    try { const { db, doc, deleteDoc } = window.__firestore; await deleteDoc(doc(db, 'turmas', String(id))); }
+    catch(e){ toast('Excluída aqui, mas não consegui apagar na nuvem: '+e.message); }
+  }
   const list = loadTurmas().filter(x=>x.id!==id);
   await saveTurmas(list);
   renderHistorico();
@@ -1901,7 +1941,10 @@ async function loadTurmaFromLink(id){
       }
     }catch(e){ }
   }
-  if(!turma){ turma = loadTurmas().find(t=>String(t.id)===String(id)); }
+  if(!turma){ await window.mesclarTurmasDoFirestore(); turma = loadTurmas().find(t=>String(t.id)===String(id)); }
+  if(turma && !loadTurmas().some(t=>String(t.id)===String(turma.id))){
+    const l = loadTurmas(); l.unshift(turma); localStorage.setItem(LS_TURMAS, JSON.stringify(l));
+  }
   if(!turma){ toast('Turma não encontrada — o link pode estar incorreto ou a turma foi excluída.'); return; }
   // Sempre abre em modo de edição, independente do status (rascunho ou já gerada) —
   // antes, turma já "gerada" só mostrava reimpressão, sem deixar editar de verdade.
