@@ -288,6 +288,7 @@
       reaproveitarNumero: true // reutiliza o mesmo CONT já existente, em vez de criar um novo
     });
 
+    if (resultado && resultado.aviso) { alert('⚠️ ' + resultado.aviso); }
     if (!resultado || !resultado.sucesso) {
       return { sucesso: false, erro: resultado ? resultado.erro : 'sem resposta do servidor' };
     }
