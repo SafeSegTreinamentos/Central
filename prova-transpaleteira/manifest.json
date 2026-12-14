@@ -1,0 +1,17 @@
+{
+  "name": "Prova Prática — Operador de Transpaleteira | SafeSeg",
+  "short_name": "Prova Transpaleteira",
+  "description": "Aplicação da prova prática do curso de operador de transpaleteira, com fotos, pontuação automática e relatório em PDF.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14171B",
+  "theme_color": "#14171B",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
