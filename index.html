@@ -46,13 +46,30 @@ h1,h2,h3{font-family:'Bebas Neue',Impact,Arial,sans-serif;font-weight:400;letter
 a.exec-item:hover{background:rgba(255,255,255,.18)}
 
 /* busca e abas */
-.search-row{display:flex;gap:10px;margin:28px 0 0}
+.search-row{display:flex;gap:10px;margin:14px 0 0}
 .search-row input{flex:1;max-width:420px;background:var(--graphite2);border:1.5px solid var(--line);color:var(--text);padding:12px 16px;border-radius:8px;font-size:15px}
 .search-row input:focus{outline:none;border-color:var(--amber)}
 .cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
 .cat-tab{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:8px 15px;border-radius:999px;cursor:pointer;font:600 14px Inter,Arial,sans-serif}
 .cat-tab:hover{color:var(--text)}
 .cat-tab.active{background:var(--text);color:var(--graphite);border-color:var(--text)}
+
+/* área: Sistemas SafeSeg x Sistemas extras */
+.area-switch{display:inline-flex;gap:4px;margin:28px 0 0;padding:4px;background:var(--graphite2);border:1px solid var(--line);border-radius:12px}
+.area-btn{background:transparent;border:0;color:var(--muted);padding:10px 18px;border-radius:9px;cursor:pointer;font:600 14.5px Inter,Arial,sans-serif;display:flex;align-items:center;gap:8px}
+.area-btn svg{width:17px;height:17px}
+.area-btn:hover{color:var(--text)}
+.area-btn.active{background:var(--amber);color:var(--graphite)}
+.area-btn .qtd{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--graphite3);color:var(--muted)}
+.area-btn.active .qtd{background:rgba(20,23,27,.18);color:var(--graphite)}
+.area{display:block}
+.area.hidden{display:none}
+.area-aviso{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;background:var(--graphite2);color:var(--muted);font-size:13.5px;line-height:1.45}
+.area-aviso b{color:var(--text);font-weight:600}
+.cat-sub{color:var(--muted);font-size:13.5px;margin:-6px 0 12px}
+.vazio-box{border:1.5px dashed var(--line);border-radius:10px;padding:26px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.vazio-box b{display:block;color:var(--text);font-weight:600;margin-bottom:4px}
+.sem-resultado{display:none;margin-top:24px}
 
 /* seções e cards */
 .cat-section{margin-top:30px}
@@ -86,6 +103,8 @@ a.exec-item:hover{background:rgba(255,255,255,.18)}
   .cat-tabs::-webkit-scrollbar{display:none}
   .cat-tab{flex:none}
   .search-row input{max-width:none}
+  .area-switch{display:flex}
+  .area-btn{flex:1;justify-content:center;padding:10px 8px}
 }
 
 /* Esconde o conteúdo até confirmar login */
@@ -272,9 +291,16 @@ a.exec-item:hover{background:rgba(255,255,255,.18)}
     <a class="exec-item" href="portal/certificados.html"><div class="val" id="statCertificados">—</div><div class="lbl">Certificados válidos</div></a>
   </div></div>
 
+  <div class="area-switch" id="areaSwitch" role="tablist" aria-label="Grupo de sistemas">
+    <button class="area-btn active" data-area="safeseg" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>Sistemas SafeSeg <span class="qtd" id="qtdSafeseg"></span></button>
+    <button class="area-btn" data-area="extras" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Sistemas extras <span class="qtd" id="qtdExtras"></span></button>
+  </div>
+
   <div class="search-row">
     <input type="text" id="buscaInput" placeholder="Buscar uma tela do portal" oninput="filtrar()">
   </div>
+
+  <div class="area" id="areaSafeseg" data-area="safeseg">
 
   <div class="cat-tabs" id="catTabs">
     <button class="cat-tab active" data-cat="todos">Todos</button>
@@ -284,7 +310,6 @@ a.exec-item:hover{background:rgba(255,255,255,.18)}
     <button class="cat-tab" data-cat="certificados">Certificados</button>
     <button class="cat-tab" data-cat="gestao">Gestão</button>
     <button class="cat-tab" data-cat="campo">Sala de aula &amp; campo</button>
-    <button class="cat-tab" data-cat="mbrf">Trabalhos MBRF</button>
   </div>
 
   <div class="cat-section" data-section="vender">
@@ -510,8 +535,20 @@ a.exec-item:hover{background:rgba(255,255,255,.18)}
     <div class="empty-msg" style="margin-top:6px;">Abrem em outra aba — os jogos não têm link de volta pro QG, pensados pra usar direto em sala de aula.</div>
   </div>
 
+  </div>
+
+  <div class="area hidden" id="areaExtras" data-area="extras">
+
+  <div class="area-aviso"><span>Sistemas que <b>não fazem parte da SafeSeg</b>. Ficam separados aqui para não misturar com o portal da empresa.</span></div>
+
+  <div class="cat-tabs" id="extraTabs">
+    <button class="cat-tab active" data-cat="mbrf">MBRF</button>
+    <button class="cat-tab" data-cat="outros">Outros</button>
+  </div>
+
   <div class="cat-section" data-section="mbrf">
-    <div class="cat-title">7 · Trabalhos MBRF</div>
+    <div class="cat-title">MBRF</div>
+    <div class="cat-sub">Trabalhos do emprego na MBRF (unidade Dois Vizinhos)</div>
     <div class="grid">
       <a class="sys-card" href="mbrf/escolinha-pet/" target="_blank" rel="noopener" data-name="escolinha pet permissao entrada trabalho mbrf treinamento prova">
         <span class="sys-badge ativo">Ativo</span>
@@ -526,34 +563,80 @@ a.exec-item:hover{background:rgba(255,255,255,.18)}
         <div class="sys-desc">Auditoria de PET em campo, com foto e envio para a planilha</div>
       </a>
     </div>
-    <div class="empty-msg" style="margin-top:6px;">Trabalhos do emprego na MBRF, separados dos sistemas da SafeSeg. Abrem em outra aba e funcionam sem internet depois do primeiro acesso.</div>
+    <div class="empty-msg" style="margin-top:6px;">Abrem em outra aba e funcionam sem internet depois do primeiro acesso.</div>
   </div>
+
+  <div class="cat-section hidden" data-section="outros">
+    <div class="cat-title">Outros</div>
+    <div class="cat-sub">Sistemas que não são da SafeSeg nem da MBRF</div>
+    <div class="vazio-box"><b>Nenhum sistema nesta aba ainda</b>Os próximos sistemas fora da SafeSeg e da MBRF entram aqui.</div>
+  </div>
+
+  </div>
+
+  <div class="empty-msg sem-resultado" id="semResultado">Nada encontrado nesta área. Tente a outra: <a href="#" id="linkOutraArea" style="color:var(--amber);"></a></div>
 
   <div style="text-align:center;margin:36px 0 10px;font-size:12px;"><a href="portal/checklist.html" style="color:var(--muted);">Checklist do projeto e backlog de ideias</a></div>
 
 </div>
 
 <script>
-document.querySelectorAll('.cat-tab').forEach(tab=>{
-  tab.addEventListener('click', ()=>{
-    document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
-    tab.classList.add('active');
-    const cat = tab.dataset.cat;
-    document.querySelectorAll('.cat-section').forEach(sec=>{
-      sec.classList.toggle('hidden', cat!=='todos' && sec.dataset.section!==cat);
+// Abas dentro de cada área (SafeSeg e Sistemas extras). "Todos" mostra só as seções da própria área.
+document.querySelectorAll('.area').forEach(area=>{
+  const grupo = area.querySelector('.cat-tabs');
+  grupo.querySelectorAll('.cat-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      grupo.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.dataset.cat;
+      area.querySelectorAll('.cat-section').forEach(sec=>{
+        sec.classList.toggle('hidden', cat!=='todos' && sec.dataset.section!==cat);
+      });
+      document.getElementById('buscaInput').value='';
+      filtrar();
     });
-    document.getElementById('buscaInput').value='';
-    filtrar();
   });
 });
 
+// Troca entre Sistemas SafeSeg e Sistemas extras (lembra pelo endereço: #extras)
+function mostrarArea(nome, gravar){
+  document.querySelectorAll('.area-btn').forEach(b=>{
+    const ativo = b.dataset.area===nome;
+    b.classList.toggle('active', ativo);
+    b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+  });
+  document.querySelectorAll('.area').forEach(a=>a.classList.toggle('hidden', a.dataset.area!==nome));
+  if (gravar) history.replaceState(null, '', nome==='extras' ? '#extras' : location.pathname + location.search);
+  filtrar();
+}
+document.querySelectorAll('.area-btn').forEach(b=>b.addEventListener('click', ()=>mostrarArea(b.dataset.area, true)));
+document.getElementById('linkOutraArea').addEventListener('click', ev=>{
+  ev.preventDefault();
+  const atual = document.querySelector('.area-btn.active').dataset.area;
+  const busca = document.getElementById('buscaInput').value;
+  mostrarArea(atual==='extras' ? 'safeseg' : 'extras', true);
+  document.getElementById('buscaInput').value = busca;
+  filtrar();
+});
+
 function filtrar(){
-  const q = document.getElementById('buscaInput').value.toLowerCase();
+  const q = document.getElementById('buscaInput').value.toLowerCase().trim();
   document.querySelectorAll('.sys-card').forEach(card=>{
-    const name = card.dataset.name || '';
+    const name = (card.dataset.name || '') + ' ' + card.textContent.toLowerCase();
     card.style.display = (!q || name.includes(q)) ? '' : 'none';
   });
+  const area = document.querySelector('.area:not(.hidden)');
+  const visiveis = q ? [...area.querySelectorAll('.cat-section:not(.hidden) .sys-card')].filter(c=>c.style.display!=='none').length : 1;
+  const msg = document.getElementById('semResultado');
+  msg.style.display = visiveis ? 'none' : 'block';
+  document.getElementById('linkOutraArea').textContent = area.dataset.area==='extras' ? 'Sistemas SafeSeg' : 'Sistemas extras';
 }
+
+// Quantidade de sistemas em cada área
+document.getElementById('qtdSafeseg').textContent = document.querySelectorAll('#areaSafeseg .sys-card').length;
+document.getElementById('qtdExtras').textContent = document.querySelectorAll('#areaExtras .sys-card').length;
+
+if (location.hash === '#extras') mostrarArea('extras', false);
 </script>
 
 </body>
