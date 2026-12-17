@@ -2,7 +2,7 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Os DADOS ficam no cache do Firestore (IndexedDB), não aqui.
 // Ao publicar uma versão nova, troque o número abaixo.
-const VERSAO = 'safeseg-app-v1.0.0';
+const VERSAO = 'safeseg-app-v1.1.0';
 const ARQUIVOS = [
   './',
   './index.html',

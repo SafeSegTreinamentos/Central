@@ -177,7 +177,7 @@ h1,h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;
 .rank-pct{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* ---------- abas ---------- */
-.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--abas-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(20,23,27,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--linha)}
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--abas-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(20,23,27,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--linha)}
 .aba{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--fraco);font-size:11.5px;font-weight:600}
 .aba svg{width:23px;height:23px}
 .aba.ativa{color:var(--amber)}
@@ -221,3 +221,16 @@ h1,h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;
   .kpi+.kpi{border-left:2px solid rgba(20,23,27,.22)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---------- painel completo ---------- */
+.cmd-secao{font:400 22px/1 'Bebas Neue',Impact,Arial,sans-serif;color:#fff;margin:20px 2px 8px;letter-spacing:.01em}
+.cmd{display:flex;align-items:center;gap:12px;background:var(--g800);border:1px solid var(--linha);border-radius:12px;padding:12px;margin-bottom:8px;text-decoration:none;color:var(--texto)}
+.cmd:active{border-color:var(--amber)}
+.cmd-ic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--g700,#262B33);display:flex;align-items:center;justify-content:center;color:var(--amber)}
+.cmd-ic svg{width:21px;height:21px}
+.cmd-corpo{flex:1;min-width:0}
+.cmd-nome{font-weight:600;font-size:15px;color:#fff}
+.cmd-desc{font-size:13px;color:var(--suave);line-height:1.35}
+.cmd-seta{flex:none;color:var(--fraco);width:18px;height:18px}
+.cmd.fora{opacity:.5}
+.aba span{white-space:nowrap}

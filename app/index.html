@@ -150,6 +150,14 @@
       </div>
       <div id="listaColab" class="lista lista--solta"></div>
     </section>
+
+    <!-- PAINEL COMPLETO (todas as telas do QG) -->
+    <section class="view" id="view-comandos" data-view="comandos" hidden>
+      <h1 class="view-titulo">Painel completo</h1>
+      <div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="buscaCmd" type="search" placeholder="Buscar uma tela do Portal" autocomplete="off"></div>
+      <div id="avisoCmd"></div>
+      <div id="listaCmd"></div>
+    </section>
   </main>
 
   <nav class="abas" aria-label="Navegação">
@@ -168,6 +176,10 @@
     <button class="aba" data-aba="colaboradores">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <span>Certificados</span>
+    </button>
+    <button class="aba" data-aba="comandos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Menu</span>
     </button>
   </nav>
 </div>

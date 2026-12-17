@@ -17,7 +17,7 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, connectAuthEmulator
 } from './firebase-sdk.js';
 
-const VERSAO_APP = '1.0.0';
+const VERSAO_APP = '1.1.0';
 
 // A apiKey é pública por definição do Firebase — quem protege os dados
 // são as Regras do Firestore, que valem igual para o app e para o Portal.
@@ -643,7 +643,7 @@ function abrirConta() {
     ${!instalado && promptInstalar ? '<button class="btn btn--borda" id="gInstalar">Instalar na tela inicial</button>' : ''}
     <a class="btn btn--borda" href="${linkPortal}" style="text-decoration:none">Abrir o Portal completo</a>
     <button class="btn btn--perigo" id="gSair">Sair deste aparelho</button>
-    <p class="nota-peq">O app só consulta. Para emitir certificados, editar ou cadastrar, use o Portal completo. Ao sair, os dados guardados neste aparelho são apagados.</p>
+    <p class="nota-peq">Painel, Vencimentos, Agenda e Certificados funcionam sem internet. Para emitir, editar ou cadastrar, use a aba Menu, que abre as telas do Portal com internet. Ao sair, os dados guardados neste aparelho são apagados.</p>
   </div>`);
   $('gSync').onclick = () => { fecharGaveta(); sincronizar(); };
   if ($('gInstalar')) $('gInstalar').onclick = instalar;
@@ -677,6 +677,80 @@ function mostrarErroPerfil(msg) {
   $('painelVencimentos').innerHTML = vazioHTML('Acesso não liberado', msg);
 }
 
+
+// ------------------------------------------------------------
+// Painel completo: todas as telas do QG (lidas do próprio QG,
+// então um card novo no QG aparece aqui sozinho)
+// ------------------------------------------------------------
+const CHAVE_CMD = 'safeseg-app:comandos';
+const SVG_OK = new Set(['svg', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'g']);
+const SETA = '<svg class="cmd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+let comandos = null;
+function iconeLimpo(svg) {
+  if (!svg) return '';
+  const c = svg.cloneNode(true);
+  const todos = [c, ...c.querySelectorAll('*')];
+  if (todos.some((el) => !SVG_OK.has(el.tagName.toLowerCase()))) return '';
+  todos.forEach((el) => [...el.attributes].forEach((a) => { if (/^on/i.test(a.name) || /href/i.test(a.name)) el.removeAttribute(a.name); }));
+  return c.outerHTML;
+}
+function lerComandosDoQG(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const base = new URL('../', location.href);
+  return [...doc.querySelectorAll('.cat-section')].map((sec) => ({
+    titulo: (sec.querySelector('.cat-title')?.textContent || '').replace(/^\s*\d+\s*·\s*/, '').trim(),
+    itens: [...sec.querySelectorAll('a.sys-card[href]')].map((a) => {
+      let url;
+      try { url = new URL(a.getAttribute('href'), base); } catch (e) { return null; }
+      if (!/^https?:$/.test(url.protocol)) return null;
+      return {
+        nome: (a.querySelector('.sys-name')?.textContent || '').trim(),
+        desc: (a.querySelector('.sys-desc')?.textContent || '').trim(),
+        busca: (a.dataset.name || '').toLowerCase(),
+        icone: iconeLimpo(a.querySelector('.sys-icon svg')),
+        url: url.href,
+        fora: url.origin !== location.origin
+      };
+    }).filter((x) => x && x.nome && !x.url.startsWith(new URL('./', location.href).href))
+  })).filter((s) => s.titulo && s.itens.length);
+}
+async function carregarComandos() {
+  if (!comandos) { try { comandos = JSON.parse(localStorage.getItem(CHAVE_CMD) || 'null'); } catch (e) { comandos = null; } }
+  if (navigator.onLine) {
+    try {
+      const r = await fetch('../index.html', { cache: 'no-store' });
+      if (r.ok) {
+        const novos = lerComandosDoQG(await r.text());
+        if (novos.length) { comandos = novos; try { localStorage.setItem(CHAVE_CMD, JSON.stringify(novos)); } catch (e) {} }
+      }
+    } catch (e) { /* sem rede: fica a lista guardada */ }
+  }
+  if (S.view === 'comandos') renderComandos();
+}
+function renderComandos() {
+  const off = !navigator.onLine;
+  $('avisoCmd').innerHTML = off ? '<p class="nota-peq" style="margin:0 2px 6px">Sem internet agora. As telas do Portal abrem quando a conexão voltar; os dados do Painel, Vencimentos, Agenda e Certificados continuam aqui.</p>' : '';
+  if (!ehAdmin()) {
+    const it = { nome: 'Portal do Cliente', desc: 'Certificados, documentos e pedidos de treinamento da sua empresa', url: new URL('../portal/dashboard-cliente.html', location.href).href, icone: '' };
+    $('listaCmd').innerHTML = `<div class="cmd-secao">Sua empresa</div>${cmdHTML(it)}`;
+    return;
+  }
+  if (!comandos) {
+    $('listaCmd').innerHTML = vazioHTML(off ? 'Lista ainda não guardada' : 'Carregando as telas…', off ? 'Abra esta aba uma vez com internet para guardar a lista no aparelho.' : '');
+    return;
+  }
+  const q = normal($('buscaCmd').value.trim());
+  const html = comandos.map((sec) => {
+    const itens = sec.itens.filter((i) => !q || normal(`${i.nome} ${i.desc} ${i.busca} ${sec.titulo}`).includes(q));
+    return itens.length ? `<div class="cmd-secao">${esc(sec.titulo)}</div>${itens.map(cmdHTML).join('')}` : '';
+  }).join('');
+  $('listaCmd').innerHTML = html || vazioHTML('Nada encontrado', 'Tente outra palavra.');
+}
+function cmdHTML(i) {
+  const ic = i.icone || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+  return `<a class="cmd${navigator.onLine ? '' : ' fora'}" href="${esc(i.url)}"${i.fora ? ' target="_blank" rel="noopener"' : ''}><span class="cmd-ic">${ic}</span><span class="cmd-corpo"><span class="cmd-nome">${esc(i.nome)}</span>${i.desc ? `<span class="cmd-desc" style="display:block">${esc(i.desc)}</span>` : ''}</span>${SETA}</a>`;
+}
+
 // ------------------------------------------------------------
 // Navegação e eventos
 // ------------------------------------------------------------
@@ -690,6 +764,7 @@ function irPara(view, filtro) {
   document.querySelectorAll('.aba').forEach((a) => a.classList.toggle('ativa', a.dataset.aba === view));
   if (view === 'vencimentos') renderVencimentos();
   if (view === 'colaboradores') renderColaboradores();
+  if (view === 'comandos') { renderComandos(); carregarComandos(); }
   window.scrollTo(0, 0);
 }
 
@@ -712,6 +787,11 @@ document.addEventListener('click', (e) => {
 });
 $('buscaVenc').addEventListener('input', (e) => { S.f.buscaVenc = e.target.value; renderVencimentos(); });
 $('buscaColab').addEventListener('input', (e) => { S.f.buscaColab = e.target.value; renderColaboradores(); });
+$('buscaCmd').addEventListener('input', renderComandos);
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('a.cmd');
+  if (c && !navigator.onLine) { e.preventDefault(); aviso('Sem internet agora. Esta tela do Portal abre quando a conexão voltar.'); }
+});
 $('filtroEmpresa').addEventListener('change', (e) => { S.f.empresa = e.target.value; renderColaboradores(); });
 $('btnSync').addEventListener('click', () => sincronizar());
 $('syncChip').addEventListener('click', () => sincronizar());
@@ -721,8 +801,8 @@ $('gavetaFundo').addEventListener('click', () => fecharGaveta());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharGaveta(); });
 window.addEventListener('popstate', () => fecharGaveta(true));
 
-window.addEventListener('online', () => { atualizarSyncUI(); if (S.user) sincronizar({ silencioso: true }); });
-window.addEventListener('offline', atualizarSyncUI);
+window.addEventListener('online', () => { atualizarSyncUI(); if (S.view === 'comandos') carregarComandos(); if (S.user) sincronizar({ silencioso: true }); });
+window.addEventListener('offline', () => { atualizarSyncUI(); if (S.view === 'comandos') renderComandos(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !S.user) return;
   renderTudo(); // datas relativas ("vence em 3 dias") podem ter mudado
