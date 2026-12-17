@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171B">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="App SafeSeg: painel, vencimentos, agenda e certificados do Portal SafeSeg, com funcionamento sem internet.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SafeSeg">
+<title>SafeSeg App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="firebase-sdk.js">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ ABERTURA ============ -->
+<div id="splash" class="splash" aria-live="polite">
+  <img src="icons/icon-192.png" alt="" width="96" height="96">
+  <div class="splash-nome">SafeSeg</div>
+  <div class="splash-sub">Segurança do Trabalho</div>
+  <div class="loader" aria-hidden="true"></div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<section id="telaLogin" class="login" hidden>
+  <div class="login-wrap">
+    <img class="login-logo" src="../assets/img/logo-safeseg.webp" alt="SafeSeg Segurança do Trabalho" width="160" height="124">
+    <div class="placa">
+      <form class="placa-miolo" id="formLogin" novalidate>
+        <h1>App SafeSeg</h1>
+        <p class="login-sub">Entre com o mesmo e-mail e senha do Portal SafeSeg.</p>
+        <label for="loginEmail">E-mail</label>
+        <div class="campo"><input id="loginEmail" type="email" inputmode="email" autocomplete="username" placeholder="seuemail@empresa.com"></div>
+        <label for="loginSenha">Senha</label>
+        <div class="campo"><input id="loginSenha" type="password" autocomplete="current-password" placeholder="Sua senha" style="padding-right:78px"><button type="button" class="ver-senha" id="btnVerSenha" aria-pressed="false">Mostrar</button></div>
+        <div class="login-erro" id="loginErro" role="alert" hidden></div>
+        <button type="submit" class="btn-entrar" id="btnEntrar">Entrar</button>
+      </form>
+    </div>
+    <p class="login-nota">Depois do primeiro acesso, o app abre mesmo sem internet, com os dados da última sincronização.</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="app" hidden>
+  <header class="topo">
+    <img class="topo-logo" src="icons/icon-192.png" alt="" width="40" height="40">
+    <div class="topo-titulos">
+      <div class="topo-nome" id="topoNome">SafeSeg</div>
+      <button class="sync-chip" id="syncChip" type="button" aria-live="polite">
+        <span class="sync-ponto" id="syncPonto"></span><span id="syncTexto">Carregando…</span>
+      </button>
+    </div>
+    <button class="icon-btn" id="btnSync" type="button" aria-label="Sincronizar agora" title="Sincronizar agora">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
+    </button>
+    <button class="icon-btn" id="btnMenu" type="button" aria-label="Conta" title="Conta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    </button>
+  </header>
+
+  <div class="faixa-offline" id="faixaOffline" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.1-1.6"/><path d="M12 20h.01"/></svg>
+    <span id="faixaOfflineTexto">Sem internet. Mostrando os dados da última sincronização.</span>
+  </div>
+
+  <main class="conteudo" id="conteudo">
+
+    <!-- PAINEL -->
+    <section class="view" id="view-painel" data-view="painel">
+      <div class="saudacao" id="saudacao"></div>
+
+      <div class="placa placa--kpi">
+        <div class="placa-miolo kpis">
+          <button class="kpi" data-ir="vencimentos" data-filtro="ok"><div class="kpi-val" id="kpiValidos">—</div><div class="kpi-lbl">Válidos</div></button>
+          <button class="kpi" data-ir="vencimentos" data-filtro="warn"><div class="kpi-val" id="kpiAtencao">—</div><div class="kpi-lbl">Vencendo em 60 dias</div></button>
+          <button class="kpi" data-ir="vencimentos" data-filtro="danger"><div class="kpi-val" id="kpiVencidos">—</div><div class="kpi-lbl">Vencidos</div></button>
+          <button class="kpi" data-ir="colaboradores" data-filtro="pendencia"><div class="kpi-val" id="kpiPendencia">—</div><div class="kpi-lbl" id="kpiPendenciaLbl">Pessoas com pendência</div></button>
+        </div>
+      </div>
+
+      <div class="mini-kpis" id="miniKpis"></div>
+
+      <div class="card">
+        <div class="card-topo"><h2>Próximos vencimentos</h2><button class="link" data-ir="vencimentos" data-filtro="proximos">Ver todos</button></div>
+        <div id="painelVencimentos" class="lista"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-topo"><h2>Próximas turmas</h2><button class="link" data-ir="agenda">Ver agenda</button></div>
+        <div id="painelTurmas" class="lista"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-topo"><h2>Vencimentos por mês</h2><span class="card-dica">próximos 6 meses</span></div>
+        <div id="previsao" class="previsao"></div>
+      </div>
+
+      <div class="card" id="cardRanking" hidden>
+        <div class="card-topo"><h2>Empresas com mais vencidos</h2></div>
+        <div id="ranking" class="ranking"></div>
+      </div>
+    </section>
+
+    <!-- VENCIMENTOS -->
+    <section class="view" id="view-vencimentos" data-view="vencimentos" hidden>
+      <h1 class="view-titulo">Vencimentos</h1>
+      <div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="buscaVenc" type="search" placeholder="Buscar pessoa, empresa ou curso" autocomplete="off"></div>
+      <div class="chips" id="chipsVenc" role="tablist">
+        <button class="chip" data-f="danger">Vencidos <b id="cntDanger"></b></button>
+        <button class="chip" data-f="30">Até 30 dias <b id="cnt30"></b></button>
+        <button class="chip" data-f="warn">Até 60 dias <b id="cntWarn"></b></button>
+        <button class="chip" data-f="pending">Sem data <b id="cntPending"></b></button>
+        <button class="chip" data-f="ok">Válidos <b id="cntOk"></b></button>
+        <button class="chip" data-f="todos">Todos</button>
+      </div>
+      <div id="listaVenc" class="lista lista--solta"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="view" id="view-agenda" data-view="agenda" hidden>
+      <h1 class="view-titulo">Agenda</h1>
+      <div class="chips" id="chipsAgenda">
+        <button class="chip ativo" data-f="futuras">Próximas</button>
+        <button class="chip" data-f="passadas">Já realizadas</button>
+      </div>
+      <div id="listaAgenda"></div>
+    </section>
+
+    <!-- COLABORADORES -->
+    <section class="view" id="view-colaboradores" data-view="colaboradores" hidden>
+      <h1 class="view-titulo">Certificados</h1>
+      <div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="buscaColab" type="search" placeholder="Buscar pessoa ou empresa" autocomplete="off"></div>
+      <div class="filtros-linha">
+        <select id="filtroEmpresa" aria-label="Filtrar por empresa"><option value="">Todas as empresas</option></select>
+      </div>
+      <div class="chips" id="chipsColab">
+        <button class="chip ativo" data-f="todos">Todos <b id="cntColabTodos"></b></button>
+        <button class="chip" data-f="pendencia">Com pendência <b id="cntColabPend"></b></button>
+        <button class="chip" data-f="emdia">Em dia <b id="cntColabOk"></b></button>
+        <button class="chip" data-f="inativos">Inativos <b id="cntColabInat"></b></button>
+      </div>
+      <div id="listaColab" class="lista lista--solta"></div>
+    </section>
+  </main>
+
+  <nav class="abas" aria-label="Navegação">
+    <button class="aba ativa" data-aba="painel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>Painel</span>
+    </button>
+    <button class="aba" data-aba="vencimentos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M9 2h6"/></svg>
+      <span>Vencimentos</span><i class="aba-badge" id="badgeVenc" hidden></i>
+    </button>
+    <button class="aba" data-aba="agenda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>Agenda</span>
+    </button>
+    <button class="aba" data-aba="colaboradores">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Certificados</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============ GAVETA (detalhe) ============ -->
+<div class="gaveta-fundo" id="gavetaFundo" hidden></div>
+<div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gavetaTitulo" hidden>
+  <div class="gaveta-alca" aria-hidden="true"></div>
+  <div class="gaveta-cab">
+    <div>
+      <div class="gaveta-titulo" id="gavetaTitulo"></div>
+      <div class="gaveta-sub" id="gavetaSub"></div>
+    </div>
+    <button class="icon-btn" id="btnFecharGaveta" type="button" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="gaveta-corpo" id="gavetaCorpo"></div>
+</div>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
