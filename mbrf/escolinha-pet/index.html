@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escolinha de PET</title>
+<meta name="claude:search" content="Escolinha de PET: curso completo de preenchimento da Permissão de Entrada e Trabalho, para usar no celular ou projetar em sala. Tem aula em 9 módulos com modo apresentação, prática de preenchimento com 8 situações e nota com cada erro explicado, caça aos erros em PETs prontas, prova final de 15 questões e registro de resultados. Visual escuro com destaque âmbar.">
+<meta name="theme-color" content="#14171B">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<!--FONTS-->
+<style>
+@font-face{font-family:'Bebas Neue';font-display:swap;src:url(../../assets/fonts/bebas-neue-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(../../assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(../../assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:800;font-display:swap;src:url(../../assets/fonts/inter-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#14171B;--panel:#1C2026;--panel2:#262B33;--line:rgba(236,231,221,.13);--ink:#ECE7DD;--soft:#C3C8CF;--muted:#9AA0A8;--amber:#F59E0B;--amberInk:#14171B;--ok:#4ADE80;--bad:#F87171;--warn:#FBBF24}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+h1,h2,.disp{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:30px}
+h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 16px;background:var(--panel2);color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pri{background:var(--amber);color:var(--amberInk);font-weight:800}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.dang{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+input,textarea,select{width:100%;background:#0F1215;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--soft);margin:0 0 4px;font-weight:600}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:5;background:rgba(20,23,27,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--amber) 0 14px,#14171B 14px 28px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.brand{flex:1;display:flex;flex-direction:column}
+.brand b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.5px;line-height:1}
+.brand span{font-size:12px;color:var(--muted)}
+.who{font-size:13px;color:var(--soft);text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:1.5px solid var(--line);font-weight:600}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(20,23,27,.98);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 6px}
+nav.tabs button{background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 10px;font-size:12px;color:var(--muted);font-weight:600;min-height:58px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--amber)}
+.hero{padding:26px 0 16px}
+.hero p{color:var(--soft);max-width:660px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--amber);text-transform:uppercase;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--amber);border-radius:14px;padding:18px;min-height:140px;font-weight:400}
+.tile .disp{font-size:28px}
+.tile span{color:var(--soft)}
+.tile em{font-style:normal;font-size:13px;color:var(--muted);margin-top:auto}
+.list{display:flex;flex-direction:column;gap:10px}
+.sc{display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font-weight:400;width:100%}
+.sc .num{flex:none;font-family:"Bebas Neue",Impact,sans-serif;font-size:38px;color:var(--amber);line-height:1;width:38px}
+.sc .disp{font-size:24px;color:var(--ink);display:block}
+.sc span span{display:block;color:var(--soft);font-size:14px}
+.sc em{font-style:normal;font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.sc .done{color:var(--ok)}
+.bar2{height:8px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.bar2 i{display:block;height:100%;background:var(--amber)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+/* aula */
+.slide{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin:0 0 14px}
+.slide h2{font-size:34px;margin-bottom:10px}
+.slide .lead{color:var(--soft);font-size:17px}
+.slide ul{margin:8px 0 0;padding-left:0;list-style:none}
+.slide li{position:relative;padding:8px 0 8px 22px;border-bottom:1px solid var(--line);color:var(--ink)}
+.slide li:last-child{border-bottom:0}
+.slide li::before{content:"";position:absolute;left:0;top:16px;width:10px;height:10px;background:var(--amber);border-radius:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:10px}
+.cards div{background:var(--panel2);border-radius:12px;padding:14px;border-top:4px solid var(--amber)}
+.cards b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.4px;color:var(--amber);line-height:1.1;margin-bottom:4px}
+.cards span{color:var(--soft);font-size:15px}
+.warnbox{margin-top:12px;border-left:5px solid var(--bad);background:rgba(248,113,113,.09);padding:10px 14px;border-radius:8px;color:var(--ink)}
+.bigline{font-family:"Bebas Neue",Impact,sans-serif;font-size:52px;line-height:1;color:var(--amber);margin:4px 0 12px}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.instr{margin-top:12px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.instr b{color:var(--soft)}
+.pager{display:flex;gap:10px;align-items:center;margin:4px 0 14px}
+.pager span{flex:1;text-align:center;color:var(--muted);font-size:14px}
+/* apresentação */
+#pres{position:fixed;inset:0;z-index:20;background:#0B0D10;display:flex;flex-direction:column}
+#pres[hidden]{display:none}
+#pres .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:2vmin}
+#pres .sl{width:min(96vw,calc((100vh - 70px)*16/9));aspect-ratio:16/9;background:var(--bg);border-radius:8px;position:relative;overflow:hidden;font-size:min(1.45vw,2.6vh);padding:4.5em 5.5em;display:flex;flex-direction:column;justify-content:center}
+#pres .sl::before{content:"";position:absolute;left:0;right:0;top:0;height:.7em;background:repeating-linear-gradient(-45deg,var(--amber) 0 1.4em,#14171B 1.4em 2.8em)}
+#pres .sl .eyebrow{font-size:1em;margin-bottom:.6em}
+#pres .sl h2{font-size:4.2em;margin-bottom:.35em}
+#pres .sl .lead{font-size:1.5em;color:var(--soft);margin:0 0 .5em;max-width:52em}
+#pres .sl ul{margin:.3em 0 0;padding:0;list-style:none;columns:1}
+#pres .sl li{font-size:1.4em;padding:.38em 0 .38em 1.3em;position:relative;border-bottom:1px solid var(--line)}
+#pres .sl li::before{content:"";position:absolute;left:0;top:.85em;width:.55em;height:.55em;background:var(--amber);border-radius:2px}
+#pres .sl .cards{gap:1em;margin-top:.8em;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+#pres .sl .cards div{padding:1.1em;border-radius:.6em;border-top-width:.35em}
+#pres .sl .cards b{font-size:2.1em}
+#pres .sl .cards span{font-size:1.2em}
+#pres .sl .warnbox{font-size:1.25em;margin-top:.9em}
+#pres .sl .bigline{font-size:5.6em}
+#pres .sl ul.many{columns:2;column-gap:2.5em}
+#pres .sl li{break-inside:avoid}
+#pres .sl table{font-size:1.1em}
+#pres .sl th,#pres .sl td{padding:.45em .5em}
+#pres .sl th{font-size:.8em}
+#pres .sl .foot{position:absolute;left:5.5em;right:5.5em;bottom:1.6em;display:flex;justify-content:space-between;font-size:.9em;color:var(--muted)}
+#pres .ctl{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px 12px}
+#pres .ctl span{color:var(--muted);font-size:14px;min-width:80px;text-align:center}
+/* formulário */
+.sit{border-left:5px solid var(--amber)}
+.sit p{color:var(--soft)}
+.sit ul{margin:6px 0 0;padding-left:20px;color:var(--soft)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+.sech{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel2)}
+.secn{flex:none;min-width:40px;height:40px;padding:0 6px;border-radius:9px;background:var(--amber);color:var(--amberInk);display:grid;place-items:center;font-family:"Bebas Neue",Impact,sans-serif;font-size:22px}
+.sech h3{margin:0;flex:1}
+.sech small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.secb{padding:14px 16px}
+.it{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(236,231,221,.07)}
+.it:last-child{border-bottom:0}
+.it>span{flex:1;font-size:15px}
+.seg{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.seg button{min-width:48px;padding:8px 10px;background:#0F1215;border:1.5px solid var(--line);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--amber);color:var(--amberInk);border-color:var(--amber)}
+.seg button.n[aria-pressed=true]{background:#5B6470;color:#fff;border-color:#5B6470}
+.seg button.na[aria-pressed=true]{background:#38414B;color:#fff;border-color:#5B6470}
+.it.blank>span::after{content:" · em branco";color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:#0F1215;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px;margin:0;color:var(--ink)}
+.chip input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--amber)}
+.fill{margin-top:10px;font-size:14px;min-height:40px}
+.actbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:6;background:rgba(20,23,27,.97);border-top:1px solid var(--line)}
+.actbar .wrap{display:flex;gap:10px;padding:10px 16px}
+.actbar button{flex:1}
+.prog{font-size:13px;color:var(--muted);align-self:center;flex:none}
+body.hasbar{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;max-width:900px;width:100%;max-height:85vh;overflow:auto;padding:20px 18px 24px}
+/* resultado */
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.big{font-family:"Bebas Neue",Impact,sans-serif;font-size:96px;line-height:.9}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:14px}
+.pill.ok{background:#14532D;color:#BBF7D0}.pill.bad{background:#7F1D1D;color:#FECACA}
+.err{border-left:5px solid var(--warn);background:var(--panel2);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.err.crit{border-left-color:var(--bad)}
+.err.good{border-left-color:var(--ok)}
+.err h3{font-size:16px}
+.err p{color:var(--soft);font-size:15px;margin:0}
+.err .tag{font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--warn)}
+.err.crit .tag{color:var(--bad)}.err.good .tag{color:var(--ok)}
+/* PET pronta */
+.pet{background:#F4F1EA;color:#1B1F24;border-radius:10px;overflow:hidden}
+.pet .ph{background:#1B1F24;color:#F4F1EA;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.prow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;color:#1B1F24;border:0;border-bottom:1px solid #D8D2C4;border-radius:0;padding:10px 14px;font-weight:400;min-height:44px}
+.prow b{flex:0 0 38%;font-size:13px;color:#4A525C}
+.prow span{flex:1;font-size:15px;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+.prow[aria-pressed=true]{background:#FDE68A}
+.prow.hit{background:#BBF7D0}.prow.miss{background:#FECACA}.prow.fp{background:#E5E7EB;text-decoration:line-through}
+.prow:disabled{opacity:1}
+.psec{background:#E7E1D3;color:#4A525C;font-size:12px;font-weight:800;padding:6px 14px;letter-spacing:.3px;text-transform:uppercase}
+/* prova */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.q h3{font-size:18px}
+.opt{display:block;width:100%;text-align:left;background:#0F1215;border:1.5px solid var(--line);margin-top:8px;font-weight:400;padding:12px 14px}
+.opt[aria-pressed=true]{border-color:var(--amber);background:rgba(245,158,11,.12)}
+.opt.right{border-color:var(--ok);background:rgba(74,222,128,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12)}
+.qwhy{margin-top:10px;color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+@media(max-width:520px){h1{font-size:36px}.slide h2{font-size:30px}.it>span{font-size:14px}.seg button{min-width:44px;padding:8px 6px}.prow b{flex-basis:42%}.bigline{font-size:42px}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:fd .22s ease both}@keyframes fd{from{opacity:0;transform:translateY(6px)}}}
+@media print{body{background:#fff;color:#111;padding:0}.top,nav.tabs,.actbar,.row,.pager,.noprint{display:none!important}.slide,.card{border:1px solid #bbb;background:#fff;color:#111;break-inside:avoid}.slide .lead,.cards span,.instr{color:#333}.cards div{background:#f3f3f3}}
+</style>
+</head>
+<body>
+<header class="top"><div class="stripe"></div><div class="wrap"><div class="brand"><b>Escolinha de PET</b><span>Permissão de Entrada e Trabalho</span></div><button class="who" id="btnWho" type="button">Identificar</button></div></header>
+<main class="wrap" id="app"><p class="hero">Carregando…</p></main>
+<nav class="tabs" aria-label="Seções"><div class="wrap">
+<button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button>
+<button type="button" data-tab="aula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Aula</button>
+<button type="button" data-tab="pratica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13H6z"/><path d="M9 13l2 2 4-4"/></svg>Praticar</button>
+<button type="button" data-tab="prova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="5"/><path d="M8.5 13l-1.5 8 5-3 5 3-1.5-8"/></svg>Prova</button>
+<button type="button" data-tab="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
+</div></nav>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="pres" hidden role="dialog" aria-label="Modo apresentação"><div class="stage" id="presStage"></div><div class="ctl"><button type="button" id="pPrev">Anterior</button><span id="pCount"></span><button type="button" id="pNext" class="pri">Próximo</button><button type="button" id="pFull" class="ghost">Tela cheia</button><button type="button" id="pClose" class="ghost">Sair</button></div></div>
+<script>
+{
+/* =====================================================================
+   ESCOLINHA DE PET — CONTEÚDO
+   Tudo o que aparece na aula, na prática e na prova está neste bloco.
+   Para mudar um texto, edite aqui. Pessoas, IDs e empresas são fictícios.
+   ===================================================================== */
+
+/* ---------- AULA: módulos e telas ---------- */
+const AULA=[
+{t:'O que é a PET',d:'Para que serve, quem faz o quê e o ciclo completo',s:[
+ {e:'Módulo 1',t:'Permissão de Entrada e Trabalho',l:'A PET é a autorização por escrito para um serviço fora da rotina e com risco alto. Ela só vale completa, coerente com o serviço e assinada antes do início.',b:['Faz todos pensarem nos riscos antes de começar','Registra quem pediu, quem liberou e quem executou','Prova que as medidas de segurança foram tomadas'],n:'Pergunte à turma quem já preencheu uma PET e qual campo acha mais chato. Anote no quadro: vamos voltar a isso.'},
+ {e:'Módulo 1',t:'Quem faz o quê',c:[['Requisitante','Pede o serviço e preenche os campos 1 a 7: dados, tipo de trabalho, descrição, ambiente, equipamentos, perigos e EPI.'],['Aprovador','Vai ao local, confere o check list do campo 8 e só assina com tudo atendido. Um N impede a liberação.'],['Executante e vigia','Leem a PET, assinam o termo e param o serviço se a condição mudar.']],n:'Reforce: o aprovador confere no local, não na mesa.'},
+ {e:'Módulo 1',t:'O ciclo da PET',c:[['1 · Abrir','O requisitante preenche os campos 1 a 7.'],['2 · Liberar','O aprovador confere o campo 8 no local e assina.'],['3 · Executar','A PET fica no local, visível, enquanto o serviço durar.'],['4 · Revalidar','Venceu o prazo ou mudou turno ou equipe: revalida ou abre nova.'],['5 · Encerrar','Área limpa, assinaturas e hora de encerramento.']]},
+ {e:'Módulo 1',big:'PET mal preenchida é PET que ninguém leu',l:'Os erros que mais aparecem em campo são simples: linha em branco, item marcado no automático e assinatura faltando. É isso que esta escolinha treina.',n:'Esta é a mensagem central do curso. Volte a ela no fim.'}
+]},
+{t:'Campo 1 · Requisição',d:'Quem, onde, quando e quantos',s:[
+ {e:'Módulo 2',t:'Campo 1: quem, onde e quando',b:['Nome e ID do requisitante, legíveis','Nome e ID do aprovador, legíveis','Setor requisitante e local exato da atividade','Contratada: Sim ou Não. Se Sim, o nome da empresa','Homologada, quando for contratada','Início e validade, cada um com data e hora','Gerência do local e nº da OS, ou NA quando não houver','Nº de funcionários igual ao número de assinaturas no termo']},
+ {e:'Módulo 2',t:'Os erros mais comuns no campo 1',c:[['Linha em branco','Vazio não quer dizer "não se aplica". Sem OS, escreva NA.'],['ID ilegível','Se ninguém consegue ler, não dá para saber quem liberou.'],['Hora faltando','Data sem hora não diz quando a PET começa ou vence.'],['Contratada sem nome','Sim sem o nome da empresa deixa a PET incompleta.']],n:'Mostre uma PET real (sem nomes) com o campo 1 incompleto e peça para a turma achar o que falta.'},
+ {e:'Módulo 2',t:'Validade',l:'A validade termina depois do início e não passa do turno. Mudou o turno, a equipe ou a condição do local? Revalida ou abre uma PET nova.',w:'Nunca risque a hora para "esticar" a PET. Rasura invalida o documento.'}
+]},
+{t:'Campo 2 · Caracterização',d:'Que tipo de trabalho é esse',s:[
+ {e:'Módulo 3',t:'A quente ou a frio: uma das duas é sempre S',c:[['A quente','Gera chama, faísca ou calor: solda, maçarico, esmerilhadeira, lixadeira, corte com disco.'],['A frio','Não gera fonte de ignição: troca de peça com ferramenta manual, aperto, limpeza, pintura a pincel.']],w:'Erro comum: marcar as duas como N, ou marcar A frio num serviço que usa lixadeira.'},
+ {e:'Módulo 3',t:'Os outros tipos de trabalho',tb:{h:['Tipo','Quando é S','O que exige'],r:[['Espaço confinado','Entrar em tanque, silo, caixa, galeria','Medição de gases, vigia, ventilação'],['Trabalho em altura','Acima de 2 m do piso','Cinto, ancoragem, habilitação'],['Sistemas elétricos','Mexer em painel, circuito, luminária','Desenergização, detector de tensão'],['Escavações','Abrir vala ou buraco','Análise do terreno, escoramento'],['Movimentação de cargas','Talha, munk, guindaste','Área isolada, equipamento inspecionado'],['Produtos químicos','Linha ou tanque com produto','Drenagem, bloqueio, EPI específico'],['Energia armazenada','Pressão, mola, peso suspenso','Bloqueio e alívio da energia']]}},
+ {e:'Módulo 3',t:'Marque só o que o serviço tem',l:'Marcar tudo S "por garantia" esconde o risco real. Marcar tudo N esconde o serviço. A caracterização puxa todo o resto da PET.',n:'Exercício rápido: leia três serviços em voz alta e a turma responde quais linhas do campo 2 são S.'}
+]},
+{t:'Campos 3 a 7',d:'Descrição, ambiente, equipamentos, perigos e EPI',s:[
+ {e:'Módulo 4',t:'Campo 3: descrição que qualquer um entende',l:'O quê, onde e com quê.',c:[['Ruim','"Manutenção na máquina."'],['Boa','"Troca do rolamento do motor da esteira 3, sala de máquinas, com ferramentas manuais e parafusadeira."']]},
+ {e:'Módulo 4',t:'Campo 4: o ambiente também conta',b:['Piso molhado ou escorregadio','Trânsito de veículos e de pessoas','Equipamento em movimento ou energizado por perto','Pó, chuva e pouca iluminação'],l:'O ambiente muda as medidas: isolar a área, sinalizar, iluminar, trocar o calçado.'},
+ {e:'Módulo 4',t:'Campos 5, 6 e 7 conversam entre si',l:'Cada equipamento traz perigos, e cada perigo pede um EPI.',tb:{h:['Equipamento (5)','Perigo (6)','EPI (7)'],r:[['Solda elétrica','Calor, incêndio, radiação, fumos','Máscara de solda, avental de raspa, luva de vaqueta'],['Lixadeira','Projeção de partículas, ruído','Protetor facial, óculos, protetor auricular'],['PTA ou escada','Queda de pessoas e materiais','Cinto de segurança, capacete'],['Detector de gás','Deficiência de O₂, produtos tóxicos','Proteção respiratória conforme a medição'],['Ferramentas isoladas','Energia elétrica','Luva isolante, uniforme de eletricista']]},n:'Peça para a turma completar a tabela com um serviço da própria área.'}
+]},
+{t:'Campo 8 · Check list',d:'S, N e NA, bloqueios e medidas de controle',s:[
+ {e:'Módulo 5',t:'Campo 8: o check list do aprovador',c:[['S','Vi feito no local. Não é "vai ser feito".'],['N','Não foi feito. Qualquer N impede a liberação.'],['NA','Não existe neste serviço. Exemplo: drenagem numa troca de luminária.']],w:'Linha em branco no campo 8 é PET não conforme.'},
+ {e:'Módulo 5',t:'Bloqueio de energia: diga quais',l:'Marcar "foram feitos os bloqueios" sem dizer quais deixa a PET incompleta.',b:['Elétrica: motor, painel, circuito','Cinética: esteira, eixo, partes que giram','Química: linha com produto','Térmica: vapor, superfície quente','Pressão: ar comprimido, hidráulico, gás','Fontes radioativas: medidores nucleares'],n:'Cada bloqueio leva cadeado e etiqueta de cada executante. Depois de bloquear, tente ligar para testar.'},
+ {e:'Módulo 5',t:'Medidas de controle só se forem feitas',l:'Higienização, resfriamento e outros entram quando vão ser feitos de verdade. Marcar resfriamento numa área que não tem resfriamento é preencher por hábito, e é um erro comum.'}
+]},
+{t:'Espaço confinado',d:'Medição de gases e vigia',s:[
+ {e:'Módulo 6',t:'Antes de entrar, mede',c:[['O₂','19,5 a 23%'],['Explosividade','abaixo de 4% LIE'],['CO','até 25 ppm'],['H₂S','até 2 ppm']],l:'Limites conforme impressos no formulário. Registre a medição inicial e as seguintes, com hora.'},
+ {e:'Módulo 6',t:'Fora do padrão: ninguém entra',b:['Ventile e meça de novo antes de qualquer entrada','Meça de novo se o serviço parar ou a condição mudar','Use detector calibrado e com teste de resposta do dia','Quem mede assina como responsável pelas avaliações'],w:'Oxigênio baixo não dá aviso: a pessoa desmaia sem sentir. Quem entra para socorrer sem proteção vira a segunda vítima.'},
+ {e:'Módulo 6',t:'Vigia: presente o tempo todo',b:['Fica do lado de fora, sem outra tarefa','Tem comunicação com quem está dentro','Está identificado e assina a PET','Se o vigia sair, o serviço para e todos saem']}
+]},
+{t:'Trabalho a quente',d:'Antes, durante e depois',s:[
+ {e:'Módulo 7',t:'Trabalho a quente em três tempos',c:[['Antes','Retire ou proteja os inflamáveis, deixe extintor no local com alguém que saiba usar, isole a área.'],['Durante','Um observador acompanha as fagulhas. Proteja ralos, frestas e materiais que queimam.'],['Depois','Inspeção a cada 30 minutos por até 2 horas, com hora e assinatura.']]},
+ {e:'Módulo 7',big:'2 horas depois',l:'Muitos incêndios começam depois que o soldador foi embora. A brasa fica escondida em frestas, papelão e isolamento térmico.',n:'Pergunte se alguém já viu um princípio de incêndio depois de uma solda.'}
+]},
+{t:'Assinaturas e encerramento',d:'Termo, aprovação, revalidação e encerramento',s:[
+ {e:'Módulo 8',t:'Quem assina e quando',tb:{h:['Momento','Quem assina','O que confere'],r:[['Termo de responsabilidade','Cada executante e o vigia','Leu a PET e entende os riscos'],['Aprovação','Requisitante e aprovador','Campo 8 conferido no local'],['Revalidação','Aprovador, com a hora','A condição continua a mesma'],['Encerramento','Requisitante e aprovador','Área limpa e organizada, com a hora']]}},
+ {e:'Módulo 8',t:'A PET fica no local',b:['Visível, junto do serviço, enquanto ele durar','Quem chega depois lê e assina antes de começar','Mudou a condição: para, reavalia, revalida ou abre nova','Cancelou: escreve o motivo no encerramento']}
+]},
+{t:'Conferência final',d:'As 6 perguntas antes de entregar',s:[
+ {e:'Módulo 9',t:'Seis perguntas antes de entregar a PET',b:['Campo 1 completo: nomes, IDs legíveis, local, datas e horas, OS ou NA?','Campos 2 a 7 sem linha em branco, e a quente ou a frio marcado?','Equipamentos, perigos e EPI combinam entre si?','Check list só com o que foi feito, e bloqueios com quais?','AST anexada à PET?','Todos que vão trabalhar assinaram o termo?'],n:'Este é o guia de bolso. Pode imprimir e distribuir.'},
+ {e:'Módulo 9',big:'Na dúvida, não libera',l:'Parar para conferir leva minutos. Um acidente não tem volta.'}
+]}
+];
+
+/* ---------- FORMULÁRIO ---------- */
+const SECS=[
+ {n:2,k:'carac',t:'Caracterização do trabalho',who:'Responsabilidade do requisitante',o:'SN',items:[['quente','A quente'],['frio','A frio'],['escavacoes','Escavações'],['eletricos','Sistemas elétricos'],['radiografia','Radiografia industrial'],['confinado','Espaço confinado'],['quimicos','Produtos químicos'],['energiaArm','Energia armazenada'],['cargas','Movimentação de cargas'],['tempExt','Temperaturas extremas'],['altura','Trabalho em altura'],['classificada','Trabalho em área classificada']]},
+ {n:4,k:'amb',t:'Características do ambiente',who:'Responsabilidade do requisitante',o:'SN',items:[['chuva','Exposição a chuva'],['pisoEnch','Piso encharcado'],['pisoEsc','Piso escorregadio'],['transVeic','Trânsito de veículos'],['po','Presença de pó'],['equipMov','Equipamento em movimento'],['equipEnerg','Equipamento energizado'],['atmMod','Atmosfera modificada'],['transPes','Trânsito de pessoas'],['ilum','Deficiência de iluminação']]},
+ {n:5,k:'equip',t:'Equipamentos a serem utilizados',who:'Responsabilidade do requisitante',o:'SN',items:[['soldaArg','Solda argônio'],['soldaEle','Solda elétrica'],['soldaOxi','Solda oxiacetileno'],['macarico','Maçarico'],['ferrEle','Ferramentas elétricas'],['detGas','Detector de gás'],['ferrIsol','Ferramentas isoladas'],['equipExp','Equip. elétricos p/ atmosferas explosivas'],['detTensao','Detector de tensão'],['escMec','Escavação mecânica'],['munk','Munk / guindaste / talha'],['andaime','Andaimes'],['escada','Escada'],['antifaisc','Ferramentas antifaiscantes'],['empilhadeira','Empilhadeira / transpaleteira'],['pta','PTA'],['lixadeira','Lixadeira']]},
+ {n:6,k:'perigo',t:'Perigos',who:'Responsabilidade do requisitante',o:'SN',items:[['tempBaixa','Temperatura baixa'],['calor','Calor / partes quentes'],['choqueMec','Choque mecânico'],['energiaEle','Energia elétrica'],['toxicos','Produtos tóxicos / asfixiantes'],['gases','Gases / vapores / poeiras'],['quimInfl','Produtos químicos / inflamáveis'],['arComp','Ar comprimido'],['ergo','Risco ergonômico'],['queda','Queda de pessoas / materiais'],['defO2','Deficiência de O₂'],['desmoron','Desmoronamento'],['incendio','Incêndio'],['explosao','Explosão'],['projecao','Projeção de partículas'],['radiacao','Radiação'],['partesMov','Partes móveis']]},
+ {n:7,k:'epi',t:'Equipamentos de proteção individual',who:'Responsabilidade do requisitante',o:'SN',items:[['aventalPVC','Avental de PVC'],['conjImperm','Conjunto impermeável'],['botaBorr','Bota de borracha / PVC'],['luvaNitr','Luva nitrílica / látex'],['aventalRaspa','Avental de raspa'],['luvaVaq','Luva de vaqueta'],['mascSolda','Máscara para solda'],['protFacial','Protetor facial'],['botina','Botina de segurança'],['capacete','Capacete de segurança'],['protAuric','Protetor auricular'],['oculos','Óculos de proteção'],['cinto','Cinto de segurança'],['mascFiltro','Máscara facial com filtro'],['respAut','Equipamento de respiração autônoma'],['respFiltro','Respirador com filtro'],['luvaIsol','Luva de borracha isolante'],['uniEle','Uniforme de eletricista'],['epiTerm','EPI térmico (frio / calor)']]},
+ {n:8,k:'chk',t:'Check list de liberação',who:'Responsabilidade do aprovador · N impede a liberação',o:'SNA',items:[['respArea','O responsável pela área foi informado?'],['vigia','O vigia está presente e existe comunicação eficiente?'],['poluicao','Foram tomadas medidas contra poluição?'],['isolada','A área de trabalho foi isolada e sinalizada?'],['bloqueios','Foram feitos os bloqueios de energia?'],['desenerg','A desenergização foi feita conforme a NR-10?'],['drenagem','Foi feita a drenagem das tubulações e tanques?'],['residuos','Foi definida a destinação dos resíduos?'],['equipInsp','Os equipamentos necessários foram inspecionados?'],['atmExpOk','Equip. elétricos para atmosfera explosiva estão adequados?'],['escavLocal','O local da escavação foi analisado e inspecionado?'],['escoramento','O escoramento foi feito (escavações)?'],['protLinhas','Linhas, dutos e redes próximas foram protegidos?'],['aterramento','Os aterramentos necessários foram feitos?'],['bemEstar','Todos os executantes estão se sentindo bem?'],['equip57','Os equipamentos dos itens 5 e 7 estão adequados?'],['combate','Combate a incêndio disponível e pessoal capacitado?'],['inflamaveis','Materiais perigosos e inflamáveis foram retirados?'],['identif','Executantes e vigia de espaço confinado estão identificados?'],['cracha','Aprovador e requisitante com habilitações válidas no crachá?'],['inspQuente','Trabalho a quente: inspeção a cada 30 min por até 2 h após o término?']]}
+];
+const BLOQ=[['eletrica','Elétrica'],['quimica','Química'],['cinetica','Cinética'],['termica','Térmica'],['radio','Fontes radioativas'],['pressao','Pressão']];
+const CTRL=[['hig','Higienização'],['resf','Resfriamento'],['outros','Outros']];
+const CRIT=['quente','confinado','altura','eletricos','escavacoes','cargas','quimicos','vigia','defO2','desenerg','bloqueios','combate','inflamaveis','escoramento','drenagem'];
+
+/* O porquê de cada item, mostrado quando o aluno erra */
+const WHY={
+ quente:'O serviço gera chama, faísca ou calor (solda, lixadeira). Sem A quente marcado, ninguém confere extintor, inflamáveis e a inspeção depois do serviço.',
+ frio:'O serviço não gera faísca nem calor. Todo trabalho é a quente ou a frio, então uma das duas linhas é sempre S.',
+ confinado:'Entrar em tanque, caixa ou silo é espaço confinado. Sem esse S, ninguém exige medição de gases e vigia.',
+ altura:'Acima de 2 m do piso é trabalho em altura. Exige cinto, ancoragem e habilitação válida.',
+ eletricos:'Mexer em circuito, painel ou luminária é trabalho em sistemas elétricos. Exige desenergização, detector de tensão e habilitação.',
+ escavacoes:'Abrir vala é escavação. Exige análise do terreno, escoramento e cuidado com redes enterradas.',
+ cargas:'Içar peça com talha, munk ou guindaste é movimentação de cargas. Exige área isolada e equipamento inspecionado.',
+ quimicos:'A linha tem produto químico. Exige drenagem, bloqueio químico e EPI específico.',
+ energiaArm:'Linha pressurizada guarda energia. Tem que ser despressurizada e bloqueada antes de abrir.',
+ partesMov:'O equipamento tem partes que giram ou se movem. Sem bloqueio, alguém pode ligar com a mão do mecânico dentro.',
+ energiaEle:'O equipamento é alimentado por energia elétrica. É um perigo mesmo quando vai ser desligado.',
+ calor:'Solda e lixadeira geram calor e partes quentes.',incendio:'Solda perto de material que queima é fonte de incêndio.',projecao:'Lixadeira e solda projetam partículas e fagulhas.',radiacao:'O arco de solda emite radiação ultravioleta, que queima olhos e pele.',gases:'O serviço gera ou pode liberar gases e vapores.',
+ defO2:'Dentro de espaço confinado o oxigênio pode cair sem aviso.',toxicos:'Lodo, água parada e produto químico podem liberar gases tóxicos.',queda:'Escada, PTA, carga suspensa ou borda de vala expõem a queda de pessoas ou materiais.',desmoron:'Vala em solo molhado pode desmoronar sobre quem está dentro.',quimInfl:'A linha contém produto químico que pode vazar.',
+ soldaEle:'A situação diz solda elétrica.',lixadeira:'A situação diz lixadeira para acabamento.',ferrEle:'A situação cita ferramenta elétrica.',detGas:'A situação pede medir gases antes e durante o serviço.',detTensao:'Para provar que o circuito está sem energia, mede-se com detector de tensão.',pta:'A situação usa PTA.',ferrIsol:'Serviço elétrico usa ferramenta isolada.',escada:'O acesso é por escada.',escMec:'A vala é aberta com retroescavadeira.',munk:'O redutor é içado com talha.',antifaisc:'Em área com risco de gás inflamável usa-se ferramenta que não solta faísca.',
+ mascSolda:'Solda elétrica sem máscara de solda queima os olhos.',aventalRaspa:'Protege contra fagulhas e respingos de solda.',protFacial:'Lixadeira projeta partículas no rosto.',protAuric:'Lixadeira passa do limite de ruído.',cinto:'Trabalho em altura e resgate em espaço confinado exigem cinto.',botina:'Botina é EPI básico em serviço de manutenção.',capacete:'Capacete é EPI básico em serviço de manutenção e obrigatório com carga suspensa.',oculos:'Óculos protegem contra partículas e respingos.',botaBorr:'O fundo do tanque tem água e lodo.',luvaNitr:'Contato com produto ou água contaminada.',luvaVaq:'Manuseio de peça pesada e com rebarba.',mascFiltro:'Se houver vazamento, a máscara com filtro protege na saída.',
+ transVeic:'O local tem trânsito de veículos.',transPes:'O local tem passagem de pessoas.',
+ respArea:'O responsável pela área precisa saber que vai ter serviço lá.',isolada:'Área sem isolamento deixa quem passa entrar no risco.',bloqueios:'Equipamento com energia precisa de bloqueio antes de pôr a mão.',desenerg:'Serviço elétrico só com seccionamento, bloqueio, teste de ausência de tensão, aterramento e sinalização.',vigia:'Espaço confinado só com vigia presente o tempo todo.',identif:'Executantes e vigia de espaço confinado precisam estar identificados.',drenagem:'Tanque ou linha precisa estar drenado antes de abrir ou entrar.',combate:'Trabalho a quente só com extintor no local e gente que saiba usar.',inflamaveis:'O material que queima perto do serviço precisa ser retirado antes.',cracha:'Habilitação vencida no crachá é erro comum e invalida a PET.',equip57:'O aprovador confere se equipamentos e EPI marcados servem para o serviço.',bemEstar:'Ninguém executa serviço de risco passando mal.',equipInsp:'Talha, cinta e gancho precisam estar inspecionados antes do içamento.',escavLocal:'O terreno precisa ser analisado antes de abrir a vala.',escoramento:'Vala em solo molhado precisa de escoramento ou talude.',protLinhas:'A rede enterrada no trajeto precisa ser localizada e protegida.'
+};
+
+/* ---------- PRÁTICA: situações ---------- */
+const SC=[
+{id:'s1',t:'Troca de rolamento da esteira',tag:'A frio · bloqueio de energia',
+ txt:'Você é o requisitante. Dois mecânicos vão trocar o rolamento do motor da esteira 3, na sala de máquinas da linha de produção. O motor é elétrico e a esteira tem partes móveis. Vão usar ferramentas manuais e uma parafusadeira elétrica. O piso fica molhado depois da lavagem.',
+ dados:['Data: 17/12/2026, das 08:00 às 12:00','Você: João Pereira, ID 605118, setor Manutenção mecânica','Aprovador: Marcos Lima, ID 307512','Local: sala de máquinas da linha de produção · Gerência do local: Produção','OS 884512 · Equipe própria (não é contratada)','Executantes: Carlos Dias e Rafael Moura','A AST do serviço já está feita'],
+ h:{reqNome:'joão',reqId:'605118',aprNome:'marcos',aprId:'307512',contratada:'Não',data:'2026-12-17',ini:'08:00',fim:'12:00',os:'884512',nFunc:[2]},
+ workers:['Carlos Dias','Rafael Moura'],vigia:null,desc:['rolamento'],
+ must:{frio:'S',quente:'N',confinado:'N',altura:'N',ferrEle:'S',partesMov:'S',energiaEle:'S',botina:'S',capacete:'S',oculos:'S',respArea:'S',isolada:'S',bloqueios:'S',bemEstar:'S',cracha:'S',inspQuente:'NA'},
+ any:[[['pisoEnch','pisoEsc'],'Piso molhado','A situação diz que o piso fica molhado: marque piso encharcado ou escorregadio.']],
+ bloq:['eletrica','cinetica'],bloqWhy:'Motor elétrico e esteira com partes móveis: bloqueio elétrico e cinético.',
+ ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Com bloqueio feito, área isolada e equipe bem, não há condição que impeça.'},
+{id:'s2',t:'Solda de suporte de tubulação',tag:'A quente · contratada',
+ txt:'Uma empresa contratada vai soldar um novo suporte de tubulação de vapor, na área da caldeira. O suporte fica a 1,5 m do piso e o serviço é feito do chão. Vão usar solda elétrica e lixadeira para o acabamento. Há caixas de papelão empilhadas a uns 5 metros. Tem extintor na área.',
+ dados:['Data: 17/12/2026, das 13:00 às 17:00','Você: Paulo Ribeiro, ID 308744, setor Utilidades','Aprovador: Sérgio Antunes, ID 465210','Local: área da caldeira · Gerência do local: Utilidades','OS 884790','Contratada: Metalúrgica Alfa Ltda, homologada','Executantes: Diego Ramos, Luís Fontana e Jair Mendes'],
+ h:{reqNome:'paulo',reqId:'308744',aprNome:'sérgio',aprId:'465210',contratada:'Sim',contratadaNome:'alfa',homologada:'Sim',data:'2026-12-17',ini:'13:00',fim:'17:00',os:'884790',nFunc:[3]},
+ workers:['Diego Ramos','Luís Fontana','Jair Mendes'],vigia:null,desc:['sold','suporte'],
+ must:{quente:'S',frio:'N',altura:'N',confinado:'N',soldaEle:'S',lixadeira:'S',calor:'S',incendio:'S',projecao:'S',radiacao:'S',gases:'S',mascSolda:'S',aventalRaspa:'S',protFacial:'S',protAuric:'S',botina:'S',combate:'S',inflamaveis:'S',isolada:'S',respArea:'S',cracha:'S',inspQuente:'notNA'},
+ any:[],bloq:[],ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Com o papelão retirado, extintor no local e área isolada, o serviço pode ser liberado.'},
+{id:'s3',t:'Limpeza interna de tanque',tag:'Espaço confinado · medições',
+ txt:'Dois operadores vão entrar no tanque de água de reuso para limpar o fundo, que tem lodo e água. O acesso é por uma escada interna. A bomba de recirculação vai ser desligada e bloqueada. O tanque já foi drenado. Um exaustor vai ventilar o tanque. Uma vigia fica do lado de fora o tempo todo, com rádio.',
+ dados:['Data: 17/12/2026, das 07:30 às 11:30','Você: Fernanda Costa, ID 704233, setor Meio ambiente','Aprovador: Ricardo Alves, ID 571602','Local: tanque de água de reuso · Gerência do local: Tratamento de efluentes','Sem OS (NA) · Equipe própria','Executantes: Gilmar Santos e Pedro Lopes · Vigia: Ana Souza','Medição inicial: O₂ 20,9% · LIE 0% · CO 0 ppm · H₂S 0 ppm'],
+ h:{reqNome:'fernanda',reqId:'704233',aprNome:'ricardo',aprId:'571602',contratada:'Não',data:'2026-12-17',ini:'07:30',fim:'11:30',os:'NA',nFunc:[2,3]},
+ workers:['Gilmar Santos','Pedro Lopes'],vigia:'Ana Souza',desc:['tanque','limp'],
+ must:{confinado:'S',frio:'S',quente:'N',detGas:'S',escada:'S',defO2:'S',toxicos:'S',cinto:'S',capacete:'S',botaBorr:'S',luvaNitr:'S',vigia:'S',identif:'S',drenagem:'S',bloqueios:'S',respArea:'S',isolada:'S',bemEstar:'S',inspQuente:'NA'},
+ any:[],bloq:['eletrica'],bloqWhy:'A bomba de recirculação é elétrica: bloqueio elétrico no mínimo.',
+ ctrlNo:['resf'],med:{o2:20.9,lie:0,co:0,h2s:0,vent:'Sim'},dec:'Sim',decWhy:'Medições dentro do padrão, vigia presente e bloqueios feitos: pode liberar.'},
+{id:'s4',t:'Troca de luminária com PTA',tag:'Altura · elétrica',
+ txt:'Dois eletricistas vão trocar quatro luminárias no corredor de expedição, a 6 metros de altura, usando uma PTA. O circuito vai ser desligado no quadro e bloqueado. No corredor passam empilhadeiras e pessoas o dia todo.',
+ dados:['Data: 17/12/2026, das 14:00 às 16:00','Você: Tiago Moreira, ID 309811, setor Manutenção elétrica','Aprovador: Marcos Lima, ID 307512','Local: corredor de expedição · Gerência do local: Logística','OS 885002 · Equipe própria','Executantes: Bruno Teixeira e Elias Nunes'],
+ h:{reqNome:'tiago',reqId:'309811',aprNome:'marcos',aprId:'307512',contratada:'Não',data:'2026-12-17',ini:'14:00',fim:'16:00',os:'885002',nFunc:[2]},
+ workers:['Bruno Teixeira','Elias Nunes'],vigia:null,desc:['lumin'],
+ must:{altura:'S',eletricos:'S',frio:'S',quente:'N',confinado:'N',pta:'S',detTensao:'S',ferrIsol:'S',queda:'S',energiaEle:'S',transVeic:'S',transPes:'S',cinto:'S',capacete:'S',botina:'S',isolada:'S',bloqueios:'S',desenerg:'S',cracha:'S',respArea:'S',inspQuente:'NA'},
+ any:[],bloq:['eletrica'],bloqWhy:'O circuito das luminárias é bloqueado no quadro: bloqueio elétrico.',
+ ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Circuito desenergizado, área isolada do trânsito e habilitações em dia: pode liberar.'},
+{id:'s5',t:'Abertura de vala para tubulação',tag:'Escavação · contratada',
+ txt:'Uma contratada vai abrir uma vala de 1,8 m de profundidade com retroescavadeira, ao lado do pátio de caminhões, para passar uma tubulação. O solo é argiloso e choveu ontem. Há uma rede elétrica enterrada, já mapeada, cruzando o trajeto.',
+ dados:['Data: 18/12/2026, das 07:00 às 17:00','Você: Paulo Ribeiro, ID 308744, setor Utilidades','Aprovador: Sérgio Antunes, ID 465210','Local: lateral do pátio de caminhões · Gerência do local: Logística','OS 885140','Contratada: Terraplenagem Beta Ltda, homologada','Executantes: Osmar Rech, Ivo Tomasi e Caio Prates'],
+ h:{reqNome:'paulo',reqId:'308744',aprNome:'sérgio',aprId:'465210',contratada:'Sim',contratadaNome:'beta',homologada:'Sim',data:'2026-12-18',ini:'07:00',fim:'17:00',os:'885140',nFunc:[3]},
+ workers:['Osmar Rech','Ivo Tomasi','Caio Prates'],vigia:null,desc:['vala'],
+ must:{escavacoes:'S',frio:'S',quente:'N',confinado:'N',escMec:'S',desmoron:'S',queda:'S',transVeic:'S',capacete:'S',botina:'S',escavLocal:'S',escoramento:'S',isolada:'S',protLinhas:'S',respArea:'S',cracha:'S',inspQuente:'NA'},
+ any:[[['pisoEnch','pisoEsc','chuva'],'Solo molhado','Choveu ontem e o solo é argiloso: marque piso escorregadio, encharcado ou exposição a chuva.']],
+ bloq:[],ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Com terreno analisado, escoramento, rede enterrada protegida e área isolada do pátio, pode liberar.'},
+{id:'s6',t:'Retirada de redutor com talha',tag:'Movimentação de cargas',
+ txt:'Dois mecânicos vão retirar o redutor de 180 kg da rosca transportadora e descer até o piso com uma talha elétrica já instalada na viga. A rosca é acionada por motor elétrico. Pessoas passam pelo local. Os mecânicos trabalham do piso.',
+ dados:['Data: 17/12/2026, das 09:00 às 15:00','Você: João Pereira, ID 605118, setor Manutenção mecânica','Aprovador: Marcos Lima, ID 307512','Local: rosca transportadora 2 · Gerência do local: Produção','OS 884620 · Equipe própria','Executantes: Carlos Dias e Rafael Moura','A talha tem inspeção em dia'],
+ h:{reqNome:'joão',reqId:'605118',aprNome:'marcos',aprId:'307512',contratada:'Não',data:'2026-12-17',ini:'09:00',fim:'15:00',os:'884620',nFunc:[2]},
+ workers:['Carlos Dias','Rafael Moura'],vigia:null,desc:['redutor'],
+ must:{cargas:'S',frio:'S',quente:'N',altura:'N',confinado:'N',munk:'S',queda:'S',partesMov:'S',energiaEle:'S',transPes:'S',capacete:'S',botina:'S',luvaVaq:'S',isolada:'S',bloqueios:'S',equipInsp:'S',respArea:'S',inspQuente:'NA'},
+ any:[],bloq:['eletrica','cinetica'],bloqWhy:'A rosca é acionada por motor elétrico e tem partes que giram: bloqueio elétrico e cinético.',
+ ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Talha inspecionada, área isolada embaixo da carga e rosca bloqueada: pode liberar.'},
+{id:'s7',t:'Troca de válvula na linha de amônia',tag:'Produto químico · pressão',
+ txt:'Dois mecânicos de refrigeração vão trocar uma válvula na linha de amônia da casa de máquinas. A linha vai ser isolada fechando as válvulas antes e depois, drenada e despressurizada. Vão usar ferramentas antifaiscantes e detector de gás. Há máscaras com filtro na entrada da casa de máquinas.',
+ dados:['Data: 17/12/2026, das 08:00 às 12:00','Você: Tiago Moreira, ID 309811, setor Refrigeração','Aprovador: Sérgio Antunes, ID 465210','Local: casa de máquinas da refrigeração · Gerência do local: Utilidades','OS 885077 · Equipe própria','Executantes: Bruno Teixeira e Elias Nunes'],
+ h:{reqNome:'tiago',reqId:'309811',aprNome:'sérgio',aprId:'465210',contratada:'Não',data:'2026-12-17',ini:'08:00',fim:'12:00',os:'885077',nFunc:[2]},
+ workers:['Bruno Teixeira','Elias Nunes'],vigia:null,desc:['valvula','válvula'],
+ must:{quimicos:'S',energiaArm:'S',frio:'S',quente:'N',confinado:'N',antifaisc:'S',detGas:'S',toxicos:'S',quimInfl:'S',mascFiltro:'S',luvaNitr:'S',oculos:'S',bloqueios:'S',drenagem:'S',isolada:'S',respArea:'S',inspQuente:'NA'},
+ any:[],bloq:['quimica','pressao'],bloqWhy:'Linha com amônia sob pressão: bloqueio químico e de pressão.',
+ ctrlNo:['resf'],med:null,dec:'Sim',decWhy:'Linha drenada, despressurizada e bloqueada, com detector e máscaras à mão: pode liberar.'},
+{id:'s8',t:'Desobstrução de caixa de passagem',tag:'Espaço confinado · decisão',
+ txt:'Um encanador vai descer na caixa de passagem da estação de tratamento para desobstruir a tubulação. O vigia designado precisou sair para buscar uma ferramenta no almoxarifado e ainda não voltou. Você fez a medição inicial agora, com o detector de gás.',
+ dados:['Data: 17/12/2026, das 09:00 às 11:00','Você: Fernanda Costa, ID 704233, setor Meio ambiente','Aprovador: Ricardo Alves, ID 571602','Local: caixa de passagem da estação de tratamento · Gerência do local: Tratamento de efluentes','Sem OS (NA) · Equipe própria','Executante: Valdir Kunz · Vigia: Roberto Silva (fora do local)','Medição inicial: O₂ 18,6% · LIE 2% · CO 8 ppm · H₂S 1 ppm'],
+ h:{reqNome:'fernanda',reqId:'704233',aprNome:'ricardo',aprId:'571602',contratada:'Não',data:'2026-12-17',ini:'09:00',fim:'11:00',os:'NA',nFunc:[1,2]},
+ workers:['Valdir Kunz'],vigia:'Roberto Silva',vigiaAusente:true,desc:['caixa','desobstru'],
+ must:{confinado:'S',frio:'S',quente:'N',detGas:'S',defO2:'S',toxicos:'S',vigia:'N',inspQuente:'NA'},
+ any:[],bloq:[],ctrlNo:['resf'],med:{o2:18.6,lie:2,co:8,h2s:1,vent:'Sim'},dec:'Não',
+ decWhy:'O oxigênio está em 18,6%, abaixo de 19,5%, e o vigia não está no local. Dois motivos para não liberar: primeiro ventila e mede de novo, e só entra com o vigia presente.'}
+];
+
+/* ---------- CAÇA AOS ERROS: [campo, valor, porquê do erro] (sem porquê = linha correta) ---------- */
+const HUNT=[
+{id:'h1',t:'Corte e solda em calha',pet:'100231',rows:[
+ ['1 · Requisição',[['Requisitante / ID','Jorge Prado · 605321'],['Aprovador / ID','Lucas Melo · 30?4 2','O ID do aprovador está ilegível. Se ninguém consegue ler, não dá para saber quem liberou.'],['Setor requisitante','Manutenção mecânica'],['Início','17/12/2026 · (em branco)','Falta a hora de início. Início e validade precisam de data e hora.'],['Validade','17/12/2026 · 17:00'],['Nº de funcionários','(em branco)','Nº de funcionários em branco. Tem que bater com quem assina o termo.']]],
+ ['2 · Caracterização',[['A quente','N','O serviço usa solda e lixadeira: é a quente. Marcar N aqui esconde o risco de incêndio.'],['A frio','S','Junto com o anterior: o serviço é a quente, não a frio.'],['Espaço confinado','N']]],
+ ['3 · Descrição',[['Descrição','Corte e solda de calha de escoamento, área de lavagem de caixas']]],
+ ['5 a 7 · Equipamentos e EPI',[['Equipamentos','Solda elétrica S · Lixadeira S'],['EPI','Máscara de solda S · Avental de raspa S · Protetor facial S · Protetor auricular S']]],
+ ['8 · Check list',[['Combate a incêndio','S'],['Medidas de controle','Resfriamento ✔','Resfriamento marcado sem existir na área. Só entra o que vai ser feito de verdade.']]]
+]},
+{id:'h2',t:'Limpeza de poço de bomba',pet:'100232',rows:[
+ ['1 · Requisição',[['Requisitante / ID','Cláudia Reis · 704555'],['Aprovador / ID','Ricardo Alves · 571602'],['Contratada','Sim · (sem nome)','Contratada marcada Sim sem o nome da empresa.'],['Nº de funcionários','3']]],
+ ['2 · Caracterização',[['Espaço confinado','S'],['A frio','S']]],
+ ['Medições',[['O₂ / LIE / CO / H₂S','(em branco)','Espaço confinado sem medição registrada. Ninguém entra sem medir.'],['Ventilação','Sim']]],
+ ['8 · Check list',[['Vigia presente','S'],['Nome do vigia no termo','(em branco)','O vigia não está identificado nem assinou. Sem vigia identificado a PET não vale.']]],
+ ['Documentos',[['AST anexada','Não','PET sem AST anexada é não conforme.']]],
+ ['Termo',[['Executantes que assinaram','3 de 3']]]
+]},
+{id:'h3',t:'Troca de válvula em linha de amônia',pet:'100233',rows:[
+ ['1 · Requisição',[['Requisitante / ID','Marcelo Viana · 308120'],['Aprovador / ID','Sérgio Antunes · 465210'],['Início','17/12/2026 · 08:00'],['Validade','17/12/2026 · 07:00','A validade termina antes do início. A hora de validade tem que ser depois da hora de início.'],['Nº de funcionários','3']]],
+ ['2 · Caracterização',[['Produtos químicos','S'],['A frio','S'],['Energia armazenada','N','A linha está sob pressão: energia armazenada é S, e precisa de alívio e bloqueio.']]],
+ ['5 · Equipamentos',[['Equipamentos','Ferramentas antifaiscantes S · Detector de gás S']]],
+ ['7 · EPI',[['EPI','Máscara facial com filtro S · Luva nitrílica S · Óculos S · Botina S']]],
+ ['8 · Check list',[['Bloqueios de energia','S · (quais: nenhum marcado)','Marcou que fez bloqueio, mas não disse quais. Linha de amônia pede bloqueio químico e de pressão, no mínimo.'],['Drenagem das tubulações','S'],['Habilitações no crachá','S']]],
+ ['Termo',[['Executantes que assinaram','2 de 3','O campo 1 diz 3 funcionários, mas só 2 assinaram o termo. Todos que trabalham assinam.']]]
+]},
+{id:'h4',t:'Içamento de motor com talha',pet:'100234',rows:[
+ ['1 · Requisição',[['Requisitante / ID','Rui Barros · 605870'],['Aprovador / ID','Marcos Lima · 307512'],['Local','Moinho 1, plataforma inferior'],['Início / validade','17/12/2026 · 08:00 às 12:00']]],
+ ['2 · Caracterização',[['Movimentação de cargas','N','O serviço usa talha para içar o motor: movimentação de cargas é S.'],['A frio','S']]],
+ ['5 e 6 · Equipamentos e perigos',[['Munk / guindaste / talha','S'],['Queda de pessoas / materiais','N','Carga suspensa pode cair. Queda de materiais é S.']]],
+ ['7 · EPI',[['EPI','Capacete S · Botina S · Luva de vaqueta S']]],
+ ['8 · Check list',[['Área isolada e sinalizada','NA','Com carga suspensa, isolar a área embaixo é obrigatório. NA está errado.'],['Equipamentos inspecionados','S'],['Bloqueios de energia','S · elétrica e cinética']]]
+]},
+{id:'h5',t:'Encerramento de PET de solda',pet:'100235',rows:[
+ ['Aprovação',[['Requisitante e aprovador','Assinado · 13:05'],['Revalidação 1','Assinado · (sem hora)','Revalidação sem hora não diz até quando a PET valeu.']]],
+ ['Inspeção pós trabalho a quente',[['Término da solda','16:30'],['Inspeções','16:55 · 17:30 · (em branco) · (em branco)','A inspeção é a cada 30 min por até 2 h. Faltam duas, e a segunda passou do intervalo.']]],
+ ['Encerramento',[['Área limpa e organizada','(em branco)','O encerramento confirma que a área ficou limpa. Em branco, a PET não foi encerrada.'],['Hora do encerramento','(em branco)','Sem hora de encerramento não dá para saber quando o risco acabou.'],['Assinaturas','Requisitante e aprovador']]]
+]}
+];
+
+/* ---------- PROVA FINAL: [pergunta, [alternativas], índice certo, porquê] ---------- */
+const PROVA=[
+ ['Um serviço que usa lixadeira para acabamento é:',['A quente','A frio','Nem a quente nem a frio','A quente e a frio'],0,'Lixadeira solta faísca e gera calor. Todo serviço que gera fonte de ignição é a quente.'],
+ ['Quem confere o check list do campo 8 no local?',['O requisitante','O aprovador','O executante','O vigia'],1,'O check list é responsabilidade do aprovador, que confere no local antes de assinar.'],
+ ['No check list, marcar N quer dizer:',['Que o item não se aplica','Que vai ser feito depois','Que a condição não está atendida e a PET não pode ser liberada','Nada, é só para informação'],2,'Qualquer N no campo 8 é condição que impede a liberação.'],
+ ['O serviço não tem ordem de serviço. O que se escreve no campo da OS?',['Deixa em branco','Escreve NA','Inventa um número','Risca o campo'],1,'Campo em branco é não conforme. Quando não existe, escreve NA.'],
+ ['A medição de O₂ no tanque deu 18,8%. O que fazer?',['Libera com máscara descartável','Não libera: ventila e mede de novo','Libera por 30 minutos','Libera se o vigia estiver presente'],1,'O mínimo é 19,5%. Abaixo disso ninguém entra: ventila e mede de novo.'],
+ ['O vigia de espaço confinado precisa sair por 10 minutos. O que acontece?',['O serviço continua','Um executante vigia de dentro','O serviço para e todos saem até ele voltar ou ser substituído','Anota na PET e continua'],2,'Sem vigia do lado de fora, ninguém fica dentro do espaço confinado.'],
+ ['Depois de um trabalho a quente, a inspeção do local é feita:',['Só no fim do turno','A cada 30 minutos por até 2 horas','A cada 2 horas por 30 minutos','Não precisa, se havia extintor'],1,'Brasa escondida pode virar incêndio horas depois. Inspeção a cada 30 min por até 2 h.'],
+ ['Contratada marcada como Sim. O que mais precisa estar escrito?',['O nome da empresa contratada','O CNPJ e o endereço','Nada','A assinatura do dono da empresa'],0,'Sim sem o nome da empresa deixa o campo 1 incompleto.'],
+ ['O campo 1 diz 4 funcionários, mas só 3 assinaram o termo. Está certo?',['Está certo','Não: todos que vão trabalhar assinam o termo','Basta o encarregado assinar','Basta corrigir para 3 depois do serviço'],1,'O número de funcionários tem que bater com as assinaturas. Quem não assinou não trabalha.'],
+ ['Troca de peça numa esteira movida a motor elétrico. Quais bloqueios?',['Só elétrico','Elétrico e cinético','Térmico','Nenhum, basta desligar no botão'],1,'O motor tem energia elétrica e a esteira tem partes que se movem: bloqueio elétrico e cinético.'],
+ ['Qual descrição do serviço está correta?',['"Manutenção"','"Conserto geral"','"Troca do rolamento do motor da esteira 3, sala de máquinas, com ferramentas manuais"','"Serviço mecânico"'],2,'A descrição diz o quê, onde e com quê.'],
+ ['A área não tem resfriamento. Marca "resfriamento" nas medidas de controle?',['Marca, por garantia','Não marca: só entra o que vai ser feito','Marca NA e resfriamento','Tanto faz'],1,'Medida de controle marcada que não vai ser feita é preencher por hábito.'],
+ ['Trabalho em altura começa a partir de:',['1 metro','2 metros','3 metros','5 metros'],1,'Acima de 2 m do piso, com risco de queda, é trabalho em altura.'],
+ ['A PET venceu e o serviço não acabou. O que fazer?',['Continua até acabar','Para e revalida, ou abre uma PET nova','O executante assina de novo','Risca a hora e escreve outra'],1,'PET vencida não autoriza nada. Rasura invalida o documento.'],
+ ['Qual EPI é específico para solda elétrica?',['Máscara de solda','Equipamento de respiração autônoma','Luva nitrílica','Bota de borracha'],0,'O arco de solda emite radiação que queima os olhos. Máscara de solda é obrigatória.']
+];
+/* ======================== ESTADO ======================== */
+const LBL={};SECS.forEach(s=>s.items.forEach(([k,l])=>LBL[k]={l,s:s.n}));
+const KEY='escolinhaPet.v2';
+let store={nome:'',setor:'',hist:[],aula:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
+if(!store.aula||typeof store.aula!=='object')store.aula={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let st={tab:'home',scr:'home',mod:0,sl:0,sc:null,f:null,res:null,hunt:null,flags:{},checked:false,saved:0,pv:null};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>st);
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const fmtN=n=>n.toFixed(1).replace('.',',');
+const fmtD=d=>{const [y,m,dd]=String(d).split('-');return dd?dd+'/'+m+'/'+y:d};
+const app=$('app');
+const blankForm=()=>({h:{reqNome:'',reqId:'',aprNome:'',aprId:'',setor:'',local:'',contratada:'',contratadaNome:'',homologada:'',iniData:'',ini:'',fimData:'',fim:'',gerencia:'',os:'',nFunc:''},v:{},desc:'',bloq:{},ctrl:{},med:{o2:'',lie:'',co:'',h2s:'',vent:''},ast:'',sig:{},dec:''});
+const TABOF={home:'home',aula:'aula',mod:'aula',pratica:'pratica',form:'pratica',result:'pratica',hunt:'pratica',prova:'prova',hist:'hist'};
+
+/* ======================== NAVEGAÇÃO ======================== */
+function go(scr){st.scr=scr;render();window.scrollTo(0,0)}
+function render(){
+ const f={home,aula,mod,pratica,form,result,hunt,prova,hist}[st.scr]||home;
+ app.innerHTML='<div class="fade">'+f()+'</div>';
+ document.querySelectorAll('nav.tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',TABOF[st.scr]===b.dataset.tab?'page':'false'));
+ $('btnWho').textContent=store.nome?store.nome+(store.setor?' · '+store.setor:''):'Identificar';
+ bind();
+}
+document.querySelectorAll('nav.tabs [data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$('btnWho').onclick=()=>whoModal();
+
+/* ======================== INÍCIO ======================== */
+function home(){
+ const seen=AULA.filter((m,i)=>store.aula[i]).length;
+ const n=norm(store.nome),mine=store.hist.filter(h=>norm(h.nome)===n&&n);
+ const pr=new Set(mine.filter(h=>h.modo==='Preencher'&&h.aprovado).map(h=>h.ref)).size;
+ const pv=mine.filter(h=>h.modo==='Prova').reduce((a,h)=>Math.max(a,h.nota),-1);
+ return `<section class="hero"><div class="eyebrow">Segurança do trabalho · Treinamento</div><h1>Preencher a PET certo, do começo ao fim</h1><p>Aula curta, prática com situações reais de manutenção e prova final. Funciona sem internet: os resultados ficam guardados neste aparelho.</p></section>
+ ${store.nome?'':`<div class="card"><h3>Antes de começar</h3><p class="muted">Coloque seu nome e setor para os resultados saírem com a sua identificação.</p><button class="pri" type="button" id="hWho">Identificar</button></div>`}
+ <div class="grid">
+ <button class="tile" type="button" data-go="aula"><span class="eyebrow">Passo 1</span><span class="disp">Aula</span><span>9 módulos curtos, campo a campo. Dá para projetar em sala.</span><em>${seen} de ${AULA.length} módulos vistos</em></button>
+ <button class="tile" type="button" data-go="pratica"><span class="eyebrow">Passo 2</span><span class="disp">Praticar</span><span>Preencha a PET de ${SC.length} situações e cace os erros em ${HUNT.length} PETs prontas.</span><em>${pr} de ${SC.length} situações aprovadas</em></button>
+ <button class="tile" type="button" data-go="prova"><span class="eyebrow">Passo 3</span><span class="disp">Prova final</span><span>${PROVA.length} questões. Aprovação com nota 7.</span><em>${pv>=0?'Sua melhor nota: '+fmtN(pv):'Ainda não feita'}</em></button>
+ <button class="tile" type="button" data-go="hist"><span class="eyebrow">Instrutor</span><span class="disp">Resultados</span><span>Todos os testes feitos neste aparelho. Copie para a planilha.</span><em>${store.hist.length} registro(s)</em></button>
+ </div>
+ <p class="note" style="margin-top:16px">Material de treinamento. Pessoas, IDs e empresas das situações são fictícios. Em caso de dúvida, vale o procedimento de PET da unidade.</p>`;
+}
+function whoModal(){
+ $('sheet').innerHTML=`<h2 style="margin-bottom:12px">Quem está fazendo</h2><form id="whoF"><div class="f2"><div><label for="wN">Nome e sobrenome</label><input id="wN" autocomplete="off" value="${esc(store.nome)}"></div><div><label for="wS">Setor</label><input id="wS" autocomplete="off" value="${esc(store.setor)}" placeholder="Ex.: Manutenção"></div></div><p class="note" style="margin-top:10px">Num aparelho usado pela turma, troque o nome a cada participante.</p><div class="row" style="margin-top:14px"><button class="pri" type="submit">Salvar</button><button type="button" id="wX">Cancelar</button></div></form>`;
+ $('modal').hidden=false;$('wN').focus();
+ $('wX').onclick=()=>$('modal').hidden=true;
+ $('whoF').onsubmit=e=>{e.preventDefault();store.nome=$('wN').value.trim();store.setor=$('wS').value.trim();save();$('modal').hidden=true;render()};
+}
+
+/* ======================== AULA ======================== */
+function aula(){
+ return `<section class="hero"><div class="eyebrow">Passo 1</div><h1>Aula</h1><p>Leia no celular ou toque em Apresentar para projetar em tela cheia. Setas do teclado ou toque nos lados passam as telas.</p><div class="row noprint"><button class="pri" type="button" id="presAll">Apresentar a aula inteira</button><button class="ghost" type="button" id="printGuia">Imprimir guia de bolso</button></div></section>
+ <div class="list">${AULA.map((m,i)=>`<button class="sc" type="button" data-mod="${i}"><span class="num">${i+1}</span><span><span class="disp">${esc(m.t)}</span><span>${esc(m.d)}</span><em class="${store.aula[i]?'done':''}">${store.aula[i]?'Visto':m.s.length+' telas'}</em></span></button>`).join('')}</div>`;
+}
+function slideHTML(s,pres){
+ let h='';
+ if(s.e)h+=`<div class="eyebrow">${esc(s.e)}</div>`;
+ if(s.big)h+=`<div class="bigline">${esc(s.big)}</div>`;
+ if(s.t)h+=`<h2>${esc(s.t)}</h2>`;
+ if(s.l)h+=`<p class="lead">${esc(s.l)}</p>`;
+ if(s.b)h+=`<ul class="${s.b.length>5?'many':''}">${s.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ if(s.c)h+=`<div class="cards">${s.c.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>`;
+ if(s.tb)h+=`<div class="tbl"><table><thead><tr>${s.tb.h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${s.tb.r.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(s.w)h+=`<div class="warnbox">${esc(s.w)}</div>`;
+ if(s.n&&!pres)h+=`<div class="instr"><b>Para o instrutor:</b> ${esc(s.n)}</div>`;
+ return h;
+}
+function mod(){
+ const m=AULA[st.mod],s=m.s[st.sl],last=st.sl===m.s.length-1;
+ if(last){store.aula[st.mod]=true;save()}
+ return `<section class="hero" style="padding-bottom:10px"><div class="eyebrow">Módulo ${st.mod+1} de ${AULA.length}</div><h1>${esc(m.t)}</h1></section>
+ <div class="slide">${slideHTML(s,false)}</div>
+ <div class="pager"><button type="button" id="slPrev"${st.sl===0&&st.mod===0?' disabled':''}>Anterior</button><span>${st.sl+1} / ${m.s.length}</span><button class="pri" type="button" id="slNext">${last?(st.mod<AULA.length-1?'Próximo módulo':'Ir para a prática'):'Próxima'}</button></div>
+ <div class="row"><button class="ghost" type="button" id="presMod">Apresentar este módulo</button><button class="ghost" type="button" data-go="aula">Todos os módulos</button></div>`;
+}
+/* Apresentação */
+const FLAT=[];AULA.forEach((m,mi)=>m.s.forEach((s,si)=>FLAT.push({mi,si,s,mt:m.t})));
+let pIdx=0;
+function presOpen(mi){pIdx=FLAT.findIndex(x=>x.mi===mi);if(pIdx<0)pIdx=0;$('pres').hidden=false;presDraw();$('pNext').focus()}
+function presDraw(){
+ const x=FLAT[pIdx];
+ $('presStage').innerHTML=`<div class="sl">${slideHTML(x.s,true)}<div class="foot"><span>Escolinha de PET · ${esc(x.mt)}</span><span>${pIdx+1} / ${FLAT.length}</span></div></div>`;
+ $('pCount').textContent=(pIdx+1)+' / '+FLAT.length;
+ const el=$('presStage').firstElementChild;el.style.fontSize='';let fz=parseFloat(getComputedStyle(el).fontSize)||16,k=0;
+ while(el.scrollHeight>el.clientHeight+1&&k<12){fz*=0.93;el.style.fontSize=fz+'px';k++}
+ $('pPrev').disabled=pIdx===0;$('pNext').disabled=pIdx===FLAT.length-1;
+ store.aula[x.mi]=store.aula[x.mi]||x.si===AULA[x.mi].s.length-1;save();
+}
+window.addEventListener('resize',()=>{if(!$('pres').hidden)presDraw()});
+function presMove(d){pIdx=Math.max(0,Math.min(FLAT.length-1,pIdx+d));presDraw()}
+function presClose(){$('pres').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(st.scr==='aula')render()}
+$('pPrev').onclick=()=>presMove(-1);$('pNext').onclick=()=>presMove(1);$('pClose').onclick=presClose;
+$('pFull').onclick=()=>{try{const r=$('pres').requestFullscreen&&$('pres').requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+$('presStage').addEventListener('click',e=>{const r=$('presStage').getBoundingClientRect();presMove(e.clientX<r.left+r.width/3?-1:1)});
+document.addEventListener('keydown',e=>{
+ if(!$('pres').hidden){if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();presMove(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();presMove(-1)}else if(e.key==='Escape')presClose();return}
+ if(e.key==='Escape')$('modal').hidden=true;
+});
+function printGuia(){
+ const g=AULA[AULA.length-1].s[0],w=AULA[5].s[0];
+ app.innerHTML=`<div class="slide">${slideHTML(g,true)}</div><div class="slide">${slideHTML(w,true)}</div><div class="slide">${slideHTML(AULA[6].s[0],true)}</div><div class="row noprint"><button type="button" data-go="aula">Voltar</button></div>`;
+ bind();
+ setTimeout(()=>{try{window.print()}catch(e){}},150);
+}
+
+/* ======================== PRÁTICA ======================== */
+function best(modo,id){const n=norm(store.nome);let b=null;store.hist.forEach(h=>{if(h.modo===modo&&h.ref===id&&norm(h.nome)===n&&(b==null||h.nota>b))b=h.nota});return b}
+function pratica(){
+ const item=(x,i,attr,sub,modo)=>{const b=best(modo,x.id);return `<button class="sc" type="button" ${attr}="${x.id}"><span class="num">${i+1}</span><span><span class="disp">${esc(x.t)}</span><span>${esc(sub)}</span>${b!=null?`<em class="${b>=7?'done':''}">Sua melhor nota: ${fmtN(b)}</em>`:''}</span></button>`};
+ return `<section class="hero"><div class="eyebrow">Passo 2</div><h1>Praticar</h1><p>Primeiro preencha a PET a partir da situação. Depois cace os erros em PETs que alguém preencheu.</p></section>
+ <h2 style="margin:0 0 10px">Preencher a PET</h2><div class="list">${SC.map((s,i)=>item(s,i,'data-sc',s.tag,'Preencher')).join('')}</div>
+ <h2 style="margin:26px 0 10px">Caça aos erros</h2><div class="list">${HUNT.map((p,i)=>item(p,i,'data-hunt','PET nº '+p.pet+' · toque nas linhas erradas','Caça aos erros')).join('')}</div>`;
+}
+function sitHTML(s){return `<div class="eyebrow">Situação</div><h2 style="margin-bottom:8px">${esc(s.t)}</h2><p>${esc(s.txt)}</p><ul>${s.dados.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`}
+function seg(k,o,val){
+ const opts=o==='SNA'?[['S',''],['N','n'],['NA','na']]:[['S',''],['N','n']];
+ return `<div class="seg" role="group">${opts.map(([v,c])=>`<button type="button" class="${c}" data-k="${k}" data-v="${v}" aria-pressed="${val===v}">${v}</button>`).join('')}</div>`;
+}
+function inp(id,label,val,type='text',ph=''){return `<div><label for="h_${id}">${label}</label><input id="h_${id}" data-h="${id}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off"${/Id$/.test(id)?' inputmode="numeric"':''}></div>`}
+function pick(attr,id,label,opts,val){return `<div><label>${label}</label><div class="seg" role="group">${opts.map(o=>`<button type="button" ${attr}="${id}" data-v="${o}" aria-pressed="${val===o}">${o}</button>`).join('')}</div></div>`}
+function secHead(n,t,who){return `<div class="sech"><div class="secn">${n}</div><h3>${t}<small>${who}</small></h3></div>`}
+function secBlock(sec,items){return `<div class="sec">${secHead(sec.n,sec.t,sec.who)}<div class="secb">${items(sec)}<button type="button" class="ghost fill" data-fill="${sec.k}">Marcar os que faltam como N</button></div></div>`}
+function minp(k,l,v){return `<div><label for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" type="text" inputmode="decimal" value="${esc(v)}" placeholder="Ex.: 20,9"></div>`}
+function form(){
+ const s=SC.find(x=>x.id===st.sc),f=st.f,h=f.h;
+ const items=sec=>sec.items.map(([k,l])=>`<div class="it${f.v[k]?'':' blank'}" id="it_${k}"><span>${esc(l)}</span>${seg(k,sec.o,f.v[k])}</div>`).join('');
+ const people=[...s.workers.map(w=>[w,'Executante']),...(s.vigia?[[s.vigia,'Vigia'+(s.vigiaAusente?' (fora do local)':'')]]:[])];
+ return `<div class="card sit" style="margin-top:16px">${sitHTML(s)}</div>
+ <div class="sec">${secHead(1,'Requisição','Responsabilidade do requisitante')}<div class="secb"><div class="f2">
+ ${inp('reqNome','Nome do requisitante',h.reqNome)}${inp('reqId','ID do requisitante',h.reqId,'text','6 dígitos')}
+ ${inp('aprNome','Nome do aprovador',h.aprNome)}${inp('aprId','ID do aprovador',h.aprId,'text','6 dígitos')}
+ ${inp('setor','Setor requisitante',h.setor)}${inp('local','Local da atividade',h.local)}
+ ${pick('data-hp','contratada','Contratada?',['Sim','Não'],h.contratada)}${inp('contratadaNome','Nome da empresa contratada',h.contratadaNome,'text','Se for contratada')}
+ ${pick('data-hp','homologada','Homologada?',['Sim','Não','NA'],h.homologada)}${inp('gerencia','Gerência do local',h.gerencia)}
+ ${inp('iniData','Início · data',h.iniData,'date')}${inp('ini','Início · hora',h.ini,'time')}
+ ${inp('fimData','Validade · data',h.fimData,'date')}${inp('fim','Validade · hora',h.fim,'time')}
+ ${inp('os','Nº da ordem de serviço (OS)',h.os,'text','Número ou NA')}${inp('nFunc','Nº de funcionários',h.nFunc,'number')}
+ </div></div></div>
+ ${secBlock(SECS[0],items)}
+ <div class="sec">${secHead(3,'Descrição dos trabalhos','Responsabilidade do requisitante')}<div class="secb"><label for="desc">O quê, onde e com quê</label><textarea id="desc" data-desc="1" placeholder="Ex.: troca do rolamento do motor da esteira 3, sala de máquinas">${esc(f.desc)}</textarea></div></div>
+ ${SECS.slice(1,5).map(sec=>secBlock(sec,items)).join('')}
+ <div class="sec">${secHead(8,SECS[5].t,SECS[5].who)}<div class="secb">${items(SECS[5])}
+ <div style="margin-top:14px"><label>Bloqueios de energia: quais?</label><div class="chips">${BLOQ.map(([k,l])=>`<label class="chip"><input type="checkbox" data-bq="${k}"${f.bloq[k]?' checked':''}>${l}</label>`).join('')}</div></div>
+ <div style="margin-top:14px"><label>Caso NA, medidas de controle</label><div class="chips">${CTRL.map(([k,l])=>`<label class="chip"><input type="checkbox" data-ct="${k}"${f.ctrl[k]?' checked':''}>${l}</label>`).join('')}</div></div>
+ <button type="button" class="ghost fill" data-fill="chk">Marcar os que faltam como NA</button></div></div>
+ <div class="sec">${secHead('O₂','Medições','Preencha quando houver espaço confinado ou atmosfera perigosa')}<div class="secb"><div class="f2">
+ ${minp('o2','Oxigênio (%) · 19,5 a 23',f.med.o2)}${minp('lie','Explosividade (% LIE) · abaixo de 4',f.med.lie)}${minp('co','CO (ppm) · até 25',f.med.co)}${minp('h2s','H₂S (ppm) · até 2',f.med.h2s)}
+ ${pick('data-mv','vent','Necessidade de ventilação?',['Sim','Não'],f.med.vent)}
+ </div></div></div>
+ <div class="sec">${secHead('AST','Documentos','A PET não anda sozinha')}<div class="secb">${pick('data-pp','ast','A AST está anexada à PET?',['Sim','Não'],f.ast)}</div></div>
+ <div class="sec">${secHead(13,'Termo e aprovação','Marque quem já assinou')}<div class="secb"><div class="chips">
+ ${people.map(([n,r])=>`<label class="chip"><input type="checkbox" data-sg="${esc(n)}"${f.sig[n]?' checked':''}>${esc(n)} · ${r}</label>`).join('')}
+ <label class="chip"><input type="checkbox" data-sg="_req"${f.sig._req?' checked':''}>Requisitante</label><label class="chip"><input type="checkbox" data-sg="_apr"${f.sig._apr?' checked':''}>Aprovador</label></div>
+ <div style="margin-top:16px">${pick('data-pp','dec','Decisão do aprovador: liberar o trabalho?',['Sim','Não'],f.dec)}</div></div></div>`;
+}
+
+/* ======================== CORREÇÃO ======================== */
+function grade(s,f){
+ const C=[];const add=(ok,w,crit,sec,title,why)=>C.push({ok,w,crit,sec,title,why});
+ const h=f.h,e=s.h,num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+ const nameOk=(v,exp)=>norm(v).includes(norm(exp));
+ add(nameOk(h.reqNome,e.reqNome),1,false,1,'Nome do requisitante','O nome do requisitante tem que estar escrito e legível.');
+ add(h.reqId.replace(/\D/g,'')===e.reqId,1,false,1,'ID do requisitante','O ID precisa estar completo e correto. Era '+e.reqId+'.');
+ add(nameOk(h.aprNome,e.aprNome),1,false,1,'Nome do aprovador','O nome do aprovador tem que estar escrito.');
+ add(h.aprId.replace(/\D/g,'')===e.aprId,2,false,1,'ID do aprovador','ID do aprovador faltando ou errado: não dá para saber quem liberou. Era '+e.aprId+'.');
+ add(h.setor.trim().length>2,1,false,1,'Setor requisitante','Setor requisitante em branco.');
+ add(h.local.trim().length>2,1,false,1,'Local da atividade','O local tem que dizer onde exatamente vai ser o serviço.');
+ add(h.gerencia.trim().length>1,1,false,1,'Gerência do local','Gerência do local em branco.');
+ add(h.contratada===e.contratada,1,false,1,'Contratada Sim ou Não','A situação diz: '+(e.contratada==='Sim'?'é empresa contratada.':'equipe própria, então Contratada = Não.'));
+ if(e.contratada==='Sim'){add(norm(h.contratadaNome).includes(e.contratadaNome),2,false,1,'Nome da empresa contratada','Contratada Sim exige o nome da empresa.');add(h.homologada===e.homologada,1,false,1,'Homologada','A situação diz que a contratada é homologada.')}
+ add(h.iniData===e.data&&h.ini===e.ini,2,false,1,'Início (data e hora)','Início precisa de data e hora: '+fmtD(e.data)+' às '+e.ini+'.');
+ add(h.fimData===e.data&&h.fim===e.fim,2,false,1,'Validade (data e hora)','Validade precisa de data e hora: '+fmtD(e.data)+' às '+e.fim+'.');
+ add(norm(h.os)===norm(e.os)||(e.os==='NA'&&/^(na|n\/a|-)$/.test(norm(h.os))),1,false,1,'Nº da OS',e.os==='NA'?'Sem OS, escreva NA. Campo em branco é não conforme.':'A OS da situação é '+e.os+'.');
+ add(e.nFunc.includes(parseInt(h.nFunc,10)),2,false,1,'Nº de funcionários','O número de funcionários tem que bater com quem vai trabalhar ('+e.nFunc.join(' ou ')+').');
+ const d=norm(f.desc);
+ add(d.length>=20&&s.desc.some(k=>d.includes(norm(k))),2,false,3,'Descrição dos trabalhos','A descrição precisa dizer o quê, onde e com quê. "Conserto" ou "manutenção" sozinhos não bastam.');
+ SECS.forEach(sec=>{const bl=sec.items.filter(([k])=>!f.v[k]);add(bl.length===0,1,false,sec.n,'Campo '+sec.n+' sem linhas em branco',bl.length?'Ficaram em branco: '+bl.map(([,l])=>l).join(', ')+'. Toda linha recebe S, N'+(sec.o==='SNA'?' ou NA':'')+'. Linha em branco é o erro mais comum em campo.':'')});
+ Object.entries(s.must).forEach(([k,exp])=>{
+  const v=f.v[k],L=LBL[k];if(!L)return;const crit=CRIT.includes(k)&&(exp==='S'||k==='vigia');
+  let ok,why;
+  if(exp==='notNA'){ok=!!v&&v!=='NA';why='Nesta situação o item se aplica: não pode ser NA.'}
+  else{ok=v===exp;
+   if(exp==='S')why=WHY[k]||'A situação mostra que este item existe no trabalho.';
+   else if(exp==='N')why=k==='vigia'?'O vigia saiu e não voltou: a resposta certa é N, e N impede a liberação.':k==='frio'?'O serviço é a quente (solda e lixadeira), então A frio é N.':k==='quente'?'Não há chama, faísca nem calor neste serviço: A quente é N.':'Este item não existe nesta situação. Marcar S mostra que a PET foi preenchida no automático.';
+   else if(exp==='NA')why='Não há trabalho a quente nesta situação: a inspeção pós trabalho a quente é NA. Marcar S ou N aqui é preencher por hábito.';
+  }
+  add(ok,crit?3:1,crit,L.s,L.l+': o certo é '+(exp==='notNA'?'S':exp),why);
+ });
+ (s.any||[]).forEach(([ks,t,why])=>add(ks.some(k=>f.v[k]==='S'),1,false,LBL[ks[0]].s,t,why));
+ if(s.bloq.length)add(s.bloq.every(b=>f.bloq[b]),2,false,8,'Quais bloqueios de energia',s.bloqWhy+' Marcar "fez bloqueio" sem dizer quais deixa a PET incompleta.');
+ (s.ctrlNo||[]).forEach(c=>add(!f.ctrl[c],2,false,8,'Medida de controle que não se aplica','Resfriamento não existe nesta área nem neste serviço. Marcar medida de controle que não vai ser feita é preencher por hábito.'));
+ if(s.med){const m=s.med,keys=[['o2',m.o2],['lie',m.lie],['co',m.co],['h2s',m.h2s]];
+  const allOk=keys.every(([k,x])=>{const n=num(f.med[k]);return n!=null&&Math.abs(n-x)<0.05});
+  add(allOk,3,true,'Med','Medições registradas','Registre a medição inicial exatamente como lida: O₂ '+String(m.o2).replace('.',',')+'%, LIE '+m.lie+'%, CO '+m.co+' ppm, H₂S '+m.h2s+' ppm. Espaço confinado sem medição registrada não pode ser liberado.');
+  add(f.med.vent===m.vent,1,false,'Med','Necessidade de ventilação','A situação prevê ventilação: marque Sim.');
+ }
+ add(f.ast==='Sim',2,false,'AST','AST anexada','Toda PET vai com a AST do serviço. PET sem AST é não conforme.');
+ const miss=s.workers.filter(w=>!f.sig[w]);
+ add(!miss.length,2,false,13,'Termo assinado por todos','Faltou a assinatura de: '+miss.join(', ')+'. Só trabalha quem assinou o termo.');
+ if(s.vigia&&!s.vigiaAusente)add(!!f.sig[s.vigia],2,true,13,'Vigia assinou','O vigia de espaço confinado também assina e fica identificado.');
+ if(s.vigia&&s.vigiaAusente)add(!f.sig[s.vigia],2,true,13,'Vigia ausente não assina','O vigia não está no local. Assinar por ele é registrar algo que não aconteceu.');
+ add(!!f.sig._req&&!!f.sig._apr,1,false,13,'Assinaturas de aprovação','Requisitante e aprovador assinam antes do início do serviço.');
+ const anyN=SECS[5].items.some(([k])=>f.v[k]==='N');
+ add(f.dec===s.dec,4,true,'Dec','Decisão: '+(s.dec==='Sim'?'liberar':'não liberar'),s.decWhy);
+ if(f.dec==='Sim'&&anyN)add(false,2,true,'Dec','Liberou com N no check list','Qualquer N no check list impede a liberação.');
+ const tot=C.reduce((a,c)=>a+c.w,0),got=C.reduce((a,c)=>a+(c.ok?c.w:0),0);
+ const nota=Math.round(100*got/tot)/10,crit=C.some(c=>!c.ok&&c.crit);
+ return {nota,crit,aprovado:nota>=7&&!crit,C};
+}
+function secName(s){return typeof s==='number'?'Campo '+s:({Med:'Medições',AST:'Documentos',Dec:'Decisão'}[s]||s)}
+function result(){
+ const r=st.res,s=SC.find(x=>x.id===st.sc),errs=r.C.filter(c=>!c.ok).sort((a,b)=>(b.crit-a.crit)||(b.w-a.w));
+ const okN=r.C.filter(c=>c.ok).length;
+ return `<section class="hero"><div class="eyebrow">${esc(s.t)}${store.nome?' · '+esc(store.nome):''}</div>
+ <div class="score"><span class="big" style="color:${r.aprovado?'var(--ok)':'var(--bad)'}">${fmtN(r.nota)}</span><div><span class="pill ${r.aprovado?'ok':'bad'}">${r.aprovado?'PET aprovada':'Refazer'}</span><p style="margin-top:8px;color:var(--soft)">${okN} de ${r.C.length} pontos de conferência certos.${r.crit?' Teve erro crítico: com ele a PET não passa, mesmo com nota alta.':''}</p></div></div></section>
+ ${errs.length?`<h2 style="margin:6px 0 12px">O que corrigir (${errs.length})</h2>`+errs.map(c=>`<div class="err${c.crit?' crit':''}"><span class="tag">${c.crit?'CRÍTICO':'ERRO'} · ${secName(c.sec)}</span><h3>${esc(c.title)}</h3><p>${esc(c.why)}</p></div>`).join(''):'<div class="err good"><span class="tag">PERFEITO</span><h3>Nenhum erro encontrado</h3><p>Essa PET passaria numa auditoria de campo.</p></div>'}
+ <div class="row" style="margin-top:16px"><button class="pri" type="button" data-redo="1">Tentar de novo</button><button type="button" data-go="pratica">Outra situação</button></div>`;
+}
+
+/* ======================== CAÇA AOS ERROS ======================== */
+function hunt(){
+ const p=HUNT.find(x=>x.id===st.hunt),fl=st.flags,ck=st.checked;let n=0;
+ const rows=p.rows.map(([sec,rs])=>`<div class="psec">${esc(sec)}</div>`+rs.map(r=>{const id=p.id+'_'+(n++),bad=!!r[2],on=!!fl[id];
+  let cls='';if(ck)cls=bad?(on?'hit':'miss'):(on?'fp':'');
+  return `<button type="button" class="prow ${cls}" data-fl="${id}" aria-pressed="${!ck&&on}"${ck?' disabled':''}><b>${esc(r[0])}</b><span>${esc(r[1])}</span></button>`}).join('')).join('');
+ let res='';
+ if(ck){const all=[];n=0;p.rows.forEach(([,rs])=>rs.forEach(r=>{const id=p.id+'_'+(n++);all.push({r,id,on:!!fl[id]})}));
+  const bad=all.filter(x=>x.r[2]),hits=bad.filter(x=>x.on).length,fp=all.filter(x=>!x.r[2]&&x.on).length;
+  const nota=Math.max(0,Math.round(100*(hits-fp*0.5)/bad.length)/10);
+  res=`<div class="score" style="margin:18px 0"><span class="big" style="color:${nota>=7?'var(--ok)':'var(--bad)'}">${fmtN(nota)}</span><p style="color:var(--soft)">Achou ${hits} de ${bad.length} erros.${fp?' Marcou '+fp+' linha(s) certa(s) como erro.':''}<br>Verde: achou · Vermelho: deixou passar · Riscado: estava certo.</p></div>
+  ${bad.map(x=>`<div class="err ${x.on?'good':'crit'}"><span class="tag">${x.on?'VOCÊ ACHOU':'PASSOU'}</span><h3>${esc(x.r[0])}: ${esc(x.r[1])}</h3><p>${esc(x.r[2])}</p></div>`).join('')}`;
+  if(!st.saved){st.saved=1;logHist('Caça aos erros',p.id,p.t,nota,nota>=7,bad.filter(x=>!x.on).map(x=>x.r[0]))}
+ }
+ return `<section class="hero"><div class="eyebrow">Caça aos erros</div><h1>${esc(p.t)}</h1><p>${ck?'Resultado':'Toque nas linhas com erro. Toque de novo para desmarcar. Depois toque em Conferir.'}</p></section>
+ <div class="pet"><div class="ph"><span>PERMISSÃO DE ENTRADA E TRABALHO</span><span>Nº ${p.pet}</span></div>${rows}</div>${res}
+ <div class="row" style="margin-top:16px">${ck?`<button class="pri" type="button" data-hunt="${p.id}">Tentar de novo</button><button type="button" data-go="pratica">Voltar</button>`:`<button class="pri" type="button" id="hCheck">Conferir</button>`}</div>`;
+}
+
+/* ======================== PROVA ======================== */
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function prova(){
+ if(!st.pv)return `<section class="hero"><div class="eyebrow">Passo 3</div><h1>Prova final</h1><p>${PROVA.length} questões de múltipla escolha. A nota mínima para aprovação é 7. No fim você vê o porquê de cada resposta.</p></section>
+ <div class="card"><p>${store.nome?'Prova de <b>'+esc(store.nome)+'</b>'+(store.setor?' · '+esc(store.setor):''):'Identifique-se antes, para a nota sair com seu nome.'}</p><div class="row">${store.nome?'':'<button type="button" id="pWho">Identificar</button>'}<button class="pri" type="button" id="pStart">Começar a prova</button></div></div>`;
+ const pv=st.pv,done=pv.done;
+ const qs=pv.order.map((qi,n)=>{const q=PROVA[qi],ans=pv.a[qi];
+  return `<div class="q" id="q${qi}"><div class="eyebrow">Questão ${n+1} de ${PROVA.length}</div><h3>${esc(q[0])}</h3>${pv.opt[qi].map(oi=>{let c='';if(done){if(oi===q[2])c='right';else if(oi===ans)c='wrong'}return `<button type="button" class="opt ${c}" data-q="${qi}" data-o="${oi}" aria-pressed="${ans===oi}"${done?' disabled':''}>${esc(q[1][oi])}</button>`}).join('')}${done?`<p class="qwhy">${ans===q[2]?'Certo. ':'Resposta certa: '+esc(q[1][q[2]])+'. '}${esc(q[3])}</p>`:''}</div>`}).join('');
+ const nA=Object.keys(pv.a).length;
+ let top='';
+ if(done){const ok=pv.order.filter(qi=>pv.a[qi]===PROVA[qi][2]).length,nota=Math.round(100*ok/PROVA.length)/10;
+  top=`<div class="score" style="margin:18px 0"><span class="big" style="color:${nota>=7?'var(--ok)':'var(--bad)'}">${fmtN(nota)}</span><div><span class="pill ${nota>=7?'ok':'bad'}">${nota>=7?'Aprovado':'Refazer'}</span><p style="margin-top:8px;color:var(--soft)">${ok} de ${PROVA.length} certas.</p></div></div>`}
+ return `<section class="hero" style="padding-bottom:6px"><div class="eyebrow">Prova final</div><h1>${done?'Resultado':'Responda todas'}</h1>${top}</section>${qs}
+ <div class="row">${done?'<button class="pri" type="button" id="pAgain">Fazer de novo</button><button type="button" data-go="home">Início</button>':`<button class="pri" type="button" id="pEnd"${nA<PROVA.length?' disabled':''}>Entregar prova (${nA}/${PROVA.length})</button>`}</div>`;
+}
+
+/* ======================== RESULTADOS ======================== */
+function logHist(modo,ref,titulo,nota,aprovado,erros){
+ store.hist.unshift({nome:store.nome||'(sem nome)',setor:store.setor||'',modo,ref,titulo,nota,aprovado,erros,data:new Date().toLocaleString('pt-BR')});
+ store.hist=store.hist.slice(0,1000);save();
+}
+function tsv(){return ['Data\tNome\tSetor\tModo\tTeste\tNota\tResultado\tErros'].concat(store.hist.map(h=>[h.data,h.nome,h.setor,h.modo,h.titulo,fmtN(h.nota),h.aprovado?'Aprovado':'Refazer',(h.erros||[]).join('; ')].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t'))).join('\n')}
+function hist(){
+ const H=store.hist;
+ const people={};H.forEach(h=>{const k=norm(h.nome);people[k]=people[k]||{nome:h.nome,setor:h.setor,sc:new Set(),prova:-1,n:0};const p=people[k];p.n++;if(h.modo==='Preencher'&&h.aprovado)p.sc.add(h.ref);if(h.modo==='Prova')p.prova=Math.max(p.prova,h.nota)});
+ const P=Object.values(people);
+ return `<section class="hero"><div class="eyebrow">Instrutor</div><h1>Resultados</h1><p>${H.length} teste(s) neste aparelho. Toque em Copiar e cole numa planilha: cada coluna cai no lugar.</p></section>
+ ${H.length?`<div class="card scroll"><h3>Por participante</h3><table><thead><tr><th>Nome</th><th>Setor</th><th>Situações aprovadas</th><th>Prova</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.nome)}</td><td>${esc(p.setor)}</td><td>${p.sc.size} de ${SC.length}</td><td style="font-weight:800;color:${p.prova>=7?'var(--ok)':p.prova>=0?'var(--bad)':'var(--muted)'}">${p.prova>=0?fmtN(p.prova):'—'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card scroll"><h3>Todos os testes</h3><table><thead><tr><th>Data</th><th>Nome</th><th>Teste</th><th>Nota</th></tr></thead><tbody>${H.slice(0,200).map(h=>`<tr><td>${esc(h.data)}</td><td>${esc(h.nome)}</td><td>${esc(h.modo)} · ${esc(h.titulo)}</td><td style="color:${h.aprovado?'var(--ok)':'var(--bad)'};font-weight:800">${fmtN(h.nota)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row"><button class="pri" type="button" id="cp">Copiar resultados</button><button class="dang" type="button" id="clr">Apagar todos</button></div><p class="note" id="cpNote" style="margin-top:8px"></p>
+ <div id="clrBox" class="card hidden" style="margin-top:10px"><p>Apagar os ${H.length} resultados deste aparelho? Isso não pode ser desfeito.</p><div class="row"><button class="dang" type="button" id="clrYes">Apagar</button><button type="button" id="clrNo">Cancelar</button></div></div>`:'<div class="card"><p class="muted">Nenhum teste feito ainda neste aparelho.</p></div>'}`;
+}
+function fallback(t){const n=$('cpNote');n.innerHTML='Não deu para copiar direto. Selecione o texto abaixo e copie:<textarea style="margin-top:8px" readonly>'+esc(t)+'</textarea>'}
+
+/* ======================== EVENTOS ======================== */
+function sitModal(){const s=SC.find(x=>x.id===st.sc);$('sheet').innerHTML=sitHTML(s)+'<button class="pri" type="button" id="mClose" style="margin-top:14px;width:100%">Voltar para a PET</button>';$('modal').hidden=false;$('mClose').onclick=()=>$('modal').hidden=true;$('mClose').focus()}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
+function removeBar(){const b=$('actbar');if(b)b.remove();document.body.classList.remove('hasbar')}
+const TOT=SECS.reduce((a,s)=>a+s.items.length,0);
+function bar(){
+ removeBar();if(st.scr!=='form')return;
+ const d=document.createElement('div');d.className='actbar';d.id='actbar';
+ d.innerHTML=`<div class="wrap"><span class="prog" id="prog">${Object.keys(st.f.v).length}/${TOT}</span><button type="button" id="bSit">Ver situação</button><button class="pri" type="button" id="bSend">Entregar PET</button></div>`;
+ document.body.appendChild(d);document.body.classList.add('hasbar');$('bSit').onclick=sitModal;
+ $('bSend').onclick=()=>{const s=SC.find(x=>x.id===st.sc);st.res=grade(s,st.f);logHist('Preencher',s.id,s.t,st.res.nota,st.res.aprovado,st.res.C.filter(c=>!c.ok).map(c=>c.title));go('result')};
+}
+function prog(){const p=$('prog');if(p)p.textContent=Object.keys(st.f.v).length+'/'+TOT}
+function press(b){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+function bind(){
+ bar();
+ const on=(sel,fn)=>app.querySelectorAll(sel).forEach(fn);
+ on('[data-go]',b=>b.onclick=()=>go(b.dataset.go));
+ if($('hWho'))$('hWho').onclick=whoModal;
+ /* aula */
+ on('[data-mod]',b=>b.onclick=()=>{st.mod=+b.dataset.mod;st.sl=0;go('mod')});
+ if($('presAll'))$('presAll').onclick=()=>presOpen(0);
+ if($('printGuia'))$('printGuia').onclick=printGuia;
+ if(st.scr==='mod'){
+  $('presMod').onclick=()=>presOpen(st.mod);
+  $('slPrev').onclick=()=>{if(st.sl>0)st.sl--;else if(st.mod>0){st.mod--;st.sl=AULA[st.mod].s.length-1}go('mod')};
+  $('slNext').onclick=()=>{const m=AULA[st.mod];if(st.sl<m.s.length-1){st.sl++;go('mod')}else if(st.mod<AULA.length-1){st.mod++;st.sl=0;go('mod')}else go('pratica')};
+ }
+ /* prática */
+ on('[data-sc]',b=>b.onclick=()=>{st.sc=b.dataset.sc;st.f=blankForm();go('form')});
+ on('[data-redo]',b=>b.onclick=()=>{st.f=blankForm();go('form')});
+ on('[data-hunt]',b=>b.onclick=()=>{st.hunt=b.dataset.hunt;st.flags={};st.checked=false;st.saved=0;go('hunt')});
+ if(st.scr==='hunt'&&!st.checked){
+  on('[data-fl]',b=>b.onclick=()=>{const k=b.dataset.fl;st.flags[k]=!st.flags[k];b.setAttribute('aria-pressed',st.flags[k])});
+  $('hCheck').onclick=()=>{st.checked=true;render();window.scrollTo(0,0)};
+ }
+ if(st.scr==='form'){
+  const f=st.f;
+  on('[data-k]',b=>b.onclick=()=>{const k=b.dataset.k;f.v[k]=b.dataset.v;press(b);$('it_'+k).classList.remove('blank');prog()});
+  on('[data-h]',i=>i.oninput=()=>{f.h[i.dataset.h]=i.value});
+  on('[data-hp]',b=>b.onclick=()=>{f.h[b.dataset.hp]=b.dataset.v;press(b)});
+  on('[data-pp]',b=>b.onclick=()=>{f[b.dataset.pp]=b.dataset.v;press(b)});
+  on('[data-mv]',b=>b.onclick=()=>{f.med.vent=b.dataset.v;press(b)});
+  on('[data-m]',i=>i.oninput=()=>{f.med[i.dataset.m]=i.value});
+  on('[data-desc]',i=>i.oninput=()=>{f.desc=i.value});
+  on('[data-bq]',i=>i.onchange=()=>{f.bloq[i.dataset.bq]=i.checked});
+  on('[data-ct]',i=>i.onchange=()=>{f.ctrl[i.dataset.ct]=i.checked});
+  on('[data-sg]',i=>i.onchange=()=>{f.sig[i.dataset.sg]=i.checked});
+  on('[data-fill]',b=>b.onclick=()=>{const sec=SECS.find(x=>x.k===b.dataset.fill),val=sec.o==='SNA'?'NA':'N';sec.items.forEach(([k])=>{if(!f.v[k]){f.v[k]=val;const row=$('it_'+k);row.classList.remove('blank');row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===val))}});prog()});
+ }
+ /* prova */
+ if($('pWho'))$('pWho').onclick=whoModal;
+ if($('pStart'))$('pStart').onclick=()=>{const order=shuffle(PROVA.map((q,i)=>i)),opt={};order.forEach(i=>opt[i]=shuffle(PROVA[i][1].map((x,j)=>j)));st.pv={order,opt,a:{},done:false};go('prova')};
+ if(st.scr==='prova'&&st.pv&&!st.pv.done){
+  on('[data-q]',b=>b.onclick=()=>{st.pv.a[+b.dataset.q]=+b.dataset.o;press(b);const n=Object.keys(st.pv.a).length,e=$('pEnd');e.textContent='Entregar prova ('+n+'/'+PROVA.length+')';e.disabled=n<PROVA.length});
+  $('pEnd').onclick=()=>{const pv=st.pv;pv.done=true;const wrong=pv.order.filter(qi=>pv.a[qi]!==PROVA[qi][2]);const nota=Math.round(100*(PROVA.length-wrong.length)/PROVA.length)/10;logHist('Prova','prova','Prova final',nota,nota>=7,wrong.map(qi=>'Questão: '+PROVA[qi][0]));go('prova')};
+ }
+ if($('pAgain'))$('pAgain').onclick=()=>{st.pv=null;go('prova')};
+ /* resultados */
+ if(st.scr==='hist'&&$('cp')){
+  $('cp').onclick=()=>{const t=tsv(),ok=()=>{$('cpNote').textContent='Copiado. Cole na planilha.'};
+   try{navigator.clipboard.writeText(t).then(ok,()=>fallback(t))}catch(e){fallback(t)}};
+  $('clr').onclick=()=>$('clrBox').classList.remove('hidden');$('clrNo').onclick=()=>$('clrBox').classList.add('hidden');
+  $('clrYes').onclick=()=>{store.hist=[];save();render()};
+ }
+}
+
+function start(d){
+ if(d&&d.scr)st=Object.assign(st,d);
+ if(st.scr==='form'&&!st.f)st.scr='pratica';
+ if(st.scr==='result'&&!st.res)st.scr='pratica';
+ if(st.scr==='hunt'&&!st.hunt)st.scr='pratica';
+ render();
+}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
