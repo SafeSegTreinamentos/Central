@@ -1183,8 +1183,11 @@ async function carregarCatalogoParaBusca() {
       // cursos padrão novos que ainda não estão no catálogo aparecem também
       // (os que já existem, mesmo desativados, ficam como estão no catálogo)
       const normaliza = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-      const jaExiste = new Set(todos.map(c => normaliza(c.nome)));
-      const novos = DEFAULT_COURSES.filter(c => !jaExiste.has(normaliza(c.nome)));
+      // mesmo curso pode existir em mais de uma modalidade (online/presencial),
+      // então a chave é nome + modalidade
+      const chave = c => normaliza(c.nome) + '|' + normaliza(c.mod);
+      const jaExiste = new Set(todos.map(chave));
+      const novos = DEFAULT_COURSES.filter(c => !jaExiste.has(chave(c)));
       catalogoCache = doFirestore.concat(novos);
     }
   } catch (err) {

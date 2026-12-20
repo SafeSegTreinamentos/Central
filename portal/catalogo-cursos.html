@@ -25,6 +25,8 @@
   }
 </style>
 <script src="../assets/js/menu.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -38,12 +40,21 @@
         <h1>Catálogo de Cursos</h1>
         <div class="sub" id="topbarSub" style="font-size:13px; color:var(--graphite-600);">Carregando...</div>
       </div>
-      <button class="btn btn--primary" onclick="abrirModalCurso()">+ Novo Curso</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn--secondary" onclick="baixarTabelaPDF()" title="Baixa a tabela completa de preços em PDF, com a identidade SafeSeg">⬇ Baixar tabela (PDF)</button>
+        <button class="btn btn--secondary" onclick="baixarTabelaExcel()" title="Baixa a tabela completa de preços em planilha Excel">⬇ Baixar tabela (Excel)</button>
+        <button class="btn btn--primary" onclick="abrirModalCurso()">+ Novo Curso</button>
+      </div>
     </header>
 
     <div class="content">
       <div id="importarBox" class="aviso" style="display:none;">
-        📋 O catálogo está vazio. <button class="btn btn--secondary" style="padding:6px 12px; font-size:12px; margin-left:8px;" onclick="importarCatalogoPadrao()">Importar catálogo padrão SafeSeg (83 cursos)</button>
+        📋 O catálogo está vazio. <button class="btn btn--secondary" style="padding:6px 12px; font-size:12px; margin-left:8px;" onclick="importarCatalogoPadrao()">Importar catálogo padrão SafeSeg (82 cursos)</button>
+      </div>
+
+      <div id="aviso2027" class="aviso" style="display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <span id="aviso2027Texto"></span>
+        <button id="btnAplicar2027" class="btn btn--primary" style="padding:6px 12px; font-size:12px;" onclick="aplicarTabela2027()">Aplicar tabela 2027</button>
       </div>
 
       <div id="connStatus" class="text-muted" style="font-size:12px;">Conectando...</div>
@@ -919,6 +930,7 @@ const DEFAULT_COURSES = [
       cursosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById('importarBox').style.display = cursosCache.length === 0 ? 'block' : 'none';
       renderCursos();
+      mostrarAvisoTabela2027();
       status.textContent = `✅ ${cursosCache.length} curso(s) carregado(s).`;
       status.style.color = 'var(--status-ok)';
     } catch (err) {
@@ -1056,6 +1068,257 @@ const DEFAULT_COURSES = [
     carregarCursos();
     if (pulados > 0) alert(`${total} curso(s) novo(s) importado(s). ${pulados} já existia(m) no catálogo e foi(ram) pulado(s).`);
   };
+
+  // ---------- Tabela de preços: aplicar 2027 no catálogo + baixar PDF/Excel ----------
+  // A mesma regra do gerador de propostas: cursos ativos do catálogo + cursos padrão
+  // que ainda não existem nele (comparando nome + modalidade).
+  const normTxt = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const chaveCurso = c => normTxt(c.nome) + '|' + normTxt(c.mod);
+  // cursos que saíram da tabela 2027 (não podem mais ser vendidos nessa modalidade)
+  const CURSOS_REMOVIDOS_2027 = [
+    { nome: 'NR 35 - Trabalho em Altura', mod: 'Semipresencial' },
+    { nome: 'NR 18 - Inicial Indústria da Edificação', mod: 'Online' }
+  ];
+  const EMPRESA_TAB = {
+    nome: 'SafeSeg Segurança do Trabalho',
+    cnpj: '52.112.925/0001-28',
+    tel: '(46) 99920-3945',
+    email: 'contato@safeseg.eng.br',
+    site: 'www.safeseg.eng.br'
+  };
+  const ORDEM_MOD = ['Presencial', 'Semipresencial', 'Online', 'Consultoria'];
+  const TITULO_MOD = {
+    'Presencial': 'Treinamentos presenciais (in company)',
+    'Semipresencial': 'Treinamentos semipresenciais',
+    'Online': 'Treinamentos online (EAD)',
+    'Consultoria': 'Consultoria'
+  };
+
+  function tabelaVigente() {
+    const ativos = cursosCache.filter(c => c.ativo !== false);
+    if (cursosCache.length === 0) return DEFAULT_COURSES.slice();
+    const existe = new Set(cursosCache.map(chaveCurso));
+    return ativos.concat(DEFAULT_COURSES.filter(c => !existe.has(chaveCurso(c))));
+  }
+
+  function tabelaAgrupada() {
+    const grupos = {};
+    for (const c of tabelaVigente()) {
+      const mod = c.mod || 'Outros';
+      (grupos[mod] = grupos[mod] || []).push(c);
+    }
+    const mods = Object.keys(grupos).sort((a, b) => {
+      const ia = ORDEM_MOD.indexOf(a), ib = ORDEM_MOD.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+    return mods.map(mod => ({
+      mod, titulo: TITULO_MOD[mod] || mod,
+      cursos: grupos[mod].sort((a, b) => (a.nome||'').localeCompare(b.nome||'', 'pt-BR'))
+    }));
+  }
+
+  // diferenças entre o catálogo salvo e a tabela 2027 (cursos padrão)
+  function diferencasTabela2027() {
+    const porChave = {};
+    cursosCache.forEach(c => { (porChave[chaveCurso(c)] = porChave[chaveCurso(c)] || []).push(c); });
+    const atualizar = [], incluir = [], desativar = [];
+    for (const d of DEFAULT_COURSES) {
+      const docs = porChave[chaveCurso(d)];
+      if (!docs) { incluir.push(d); continue; }
+      docs.forEach(c => { if (Number(c.valor) !== Number(d.valor)) atualizar.push({ doc: c, valor: d.valor }); });
+    }
+    for (const r of CURSOS_REMOVIDOS_2027) {
+      (porChave[chaveCurso(r)] || []).forEach(c => { if (c.ativo !== false) desativar.push(c); });
+    }
+    return { atualizar, incluir, desativar };
+  }
+
+  function mostrarAvisoTabela2027() {
+    const box = document.getElementById('aviso2027');
+    if (!box) return;
+    if (cursosCache.length === 0) { box.style.display = 'none'; return; }
+    const { atualizar, incluir, desativar } = diferencasTabela2027();
+    const total = atualizar.length + incluir.length + desativar.length;
+    if (total === 0) { box.style.display = 'none'; return; }
+    const partes = [];
+    if (atualizar.length) partes.push(`${atualizar.length} com preço antigo`);
+    if (incluir.length) partes.push(`${incluir.length} curso(s) novo(s)`);
+    if (desativar.length) partes.push(`${desativar.length} que não pode(m) mais ser vendido(s) nessa modalidade`);
+    document.getElementById('aviso2027Texto').textContent =
+      `A tabela de preços 2027 ainda não está aplicada neste catálogo: ${partes.join(', ')}.`;
+    box.style.display = 'flex';
+  }
+
+  window.aplicarTabela2027 = async function() {
+    const { atualizar, incluir, desativar } = diferencasTabela2027();
+    const msg = `Aplicar a tabela de preços 2027 no catálogo?\n\n` +
+      `• ${atualizar.length} curso(s) recebem o preço novo\n` +
+      `• ${incluir.length} curso(s) novo(s) entram no catálogo\n` +
+      `• ${desativar.length} curso(s) ficam inativos (NR-35 semipresencial e NR-18 inicial online)\n\n` +
+      `Cursos que você criou à mão e não estão na tabela padrão não mudam. Propostas já enviadas também não mudam.`;
+    if (!confirm(msg)) return;
+    const btn = document.getElementById('btnAplicar2027');
+    btn.disabled = true; btn.textContent = 'Aplicando...';
+    try {
+      for (const a of atualizar) await updateDoc(doc(db, 'catalogoCursos', a.doc.id), { valor: a.valor });
+      for (const c of desativar) await updateDoc(doc(db, 'catalogoCursos', c.id), { ativo: false });
+      for (const c of incluir) {
+        await addDoc(collection(db, 'catalogoCursos'), {
+          nome: c.nome, ch: c.ch || '', mod: c.mod || 'Online',
+          valor: c.valor || 0, validade: c.validade || '', prog: c.prog || '', ativo: true
+        });
+      }
+      await carregarCursos();
+      alert('Tabela de preços 2027 aplicada no catálogo.');
+    } catch (err) {
+      alert('Não consegui aplicar tudo: ' + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Aplicar tabela 2027';
+    }
+  };
+
+  function dataHojeBR() { return new Date().toLocaleDateString('pt-BR'); }
+  function dataArquivo() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  }
+  function textoCH(c) { return (c.ch || '').toString().trim() || '—'; }
+  function textoValidade(c) {
+    const v = (c.validade || '').toString().trim();
+    if (!v) return '—';
+    if (/^\d+$/.test(v)) return v === '1' ? '1 ano' : `${v} anos`;
+    return v.charAt(0).toUpperCase() + v.slice(1);
+  }
+
+  async function imagemComoDataURL(url) {
+    const resp = await fetch(url);
+    const blob = await resp.blob();
+    return await new Promise((ok, erro) => {
+      const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(blob);
+    });
+  }
+
+  window.baixarTabelaPDF = async function() {
+    if (!window.jspdf) { alert('O gerador de PDF não carregou. Recarregue a página e tente de novo.'); return; }
+    const grupos = tabelaAgrupada();
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const W = 210, H = 297, M = 16;
+    const COR = { ouro:[245,185,20], ouroEsc:[140,100,7], tinta:[20,23,27], linha:[221,215,200], cinza:[95,90,80], suave:[248,246,240] };
+    let logo = null;
+    try { logo = await imagemComoDataURL('../assets/img/logo-pdf.jpg'); } catch (e) { console.error('Logo do PDF:', e); }
+
+    function cabecalho(primeira) {
+      pdf.setFillColor(...COR.tinta); pdf.rect(0, 0, W, 4, 'F');
+      pdf.setFillColor(...COR.ouro); pdf.rect(0, 4, W, 1.2, 'F');
+      if (logo) pdf.addImage(logo, 'JPEG', M, 9, 25, 17.5);
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.setTextColor(...COR.ouroEsc);
+      pdf.text(EMPRESA_TAB.nome, W - M, 13, { align: 'right' });
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...COR.cinza);
+      pdf.text(`CNPJ ${EMPRESA_TAB.cnpj}`, W - M, 17.5, { align: 'right' });
+      pdf.text(`${EMPRESA_TAB.tel}  ·  ${EMPRESA_TAB.email}`, W - M, 21.5, { align: 'right' });
+      pdf.text(EMPRESA_TAB.site, W - M, 25.5, { align: 'right' });
+      let y = 33;
+      if (primeira) {
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(17); pdf.setTextColor(...COR.tinta);
+        pdf.text('Tabela de Preços de Treinamentos', M, y + 4);
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(...COR.cinza);
+        pdf.text(`Atualizada em ${dataHojeBR()}  ·  valores em reais (R$)`, M, y + 10);
+        y += 17;
+      }
+      return y;
+    }
+    function rodape(pag, total) {
+      pdf.setDrawColor(...COR.ouroEsc); pdf.setLineWidth(0.3); pdf.line(M, H - 14, W - M, H - 14);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(...COR.cinza);
+      pdf.text(`${EMPRESA_TAB.nome}  ·  ${EMPRESA_TAB.tel}  ·  ${EMPRESA_TAB.email}`, M, H - 9);
+      pdf.text(`Página ${pag} de ${total}`, W - M, H - 9, { align: 'right' });
+      pdf.setFillColor(...COR.ouro); pdf.rect(0, H - 3, W, 3, 'F');
+    }
+
+    // colunas: curso | carga h. | validade | valor
+    const X = { curso: M + 2, ch: 128, val: 148, preco: W - M - 2 };
+    const LARG_CURSO = X.ch - X.curso - 4;
+    let y = cabecalho(true);
+    const limite = H - 20;
+
+    function cabecalhoColunas() {
+      pdf.setFillColor(...COR.tinta); pdf.rect(M, y, W - 2*M, 7, 'F');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(255, 255, 255);
+      pdf.text('CURSO', X.curso, y + 4.7);
+      pdf.text('CARGA H.', X.ch, y + 4.7);
+      pdf.text('VALIDADE', X.val, y + 4.7);
+      pdf.text('VALOR', X.preco, y + 4.7, { align: 'right' });
+      y += 7;
+    }
+
+    for (const g of grupos) {
+      if (y + 24 > limite) { pdf.addPage(); y = cabecalho(false); }
+      y += 4;
+      pdf.setFillColor(...COR.ouro); pdf.rect(M, y, 2.2, 7, 'F');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11.5); pdf.setTextColor(...COR.tinta);
+      pdf.text(g.titulo, M + 5, y + 5.3);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(...COR.cinza);
+      pdf.text(`${g.cursos.length} curso(s)`, W - M, y + 5.3, { align: 'right' });
+      y += 10;
+      cabecalhoColunas();
+      g.cursos.forEach((c, i) => {
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.8);
+        const linhas = pdf.splitTextToSize(c.nome || '', LARG_CURSO);
+        const alt = Math.max(6.4, linhas.length * 4 + 2.4);
+        if (y + alt > limite) { pdf.addPage(); y = cabecalho(false); cabecalhoColunas(); }
+        if (i % 2 === 1) { pdf.setFillColor(...COR.suave); pdf.rect(M, y, W - 2*M, alt, 'F'); }
+        pdf.setTextColor(...COR.tinta);
+        pdf.text(linhas, X.curso, y + 4.3);
+        pdf.setTextColor(...COR.cinza);
+        pdf.text(textoCH(c), X.ch, y + 4.3);
+        pdf.text(pdf.splitTextToSize(textoValidade(c), X.preco - X.val - 24)[0], X.val, y + 4.3);
+        pdf.setFont('helvetica', 'bold'); pdf.setTextColor(...COR.tinta);
+        pdf.text(money(c.valor), X.preco, y + 4.3, { align: 'right' });
+        pdf.setDrawColor(...COR.linha); pdf.setLineWidth(0.15); pdf.line(M, y + alt, W - M, y + alt);
+        y += alt;
+      });
+      y += 3;
+    }
+
+    if (y + 14 > limite) { pdf.addPage(); y = cabecalho(false); }
+    y += 4;
+    pdf.setFont('helvetica', 'italic'); pdf.setFontSize(8); pdf.setTextColor(...COR.cinza);
+    pdf.text('Valores sujeitos a alteração sem aviso prévio. Para turmas fechadas e treinamentos in company, solicite uma proposta.', M, y);
+
+    const total = pdf.getNumberOfPages();
+    for (let p = 1; p <= total; p++) { pdf.setPage(p); rodape(p, total); }
+    pdf.save(`Tabela de Precos SafeSeg ${dataArquivo()}.pdf`);
+  };
+
+  window.baixarTabelaExcel = function() {
+    if (!window.XLSX) { alert('O gerador de planilha não carregou. Recarregue a página e tente de novo.'); return; }
+    const grupos = tabelaAgrupada();
+    const linhas = [
+      ['Tabela de Preços de Treinamentos — ' + EMPRESA_TAB.nome],
+      [`Atualizada em ${dataHojeBR()} · valores em reais (R$)`],
+      [],
+      ['Modalidade', 'Curso', 'Carga horária', 'Validade', 'Valor (R$)']
+    ];
+    for (const g of grupos) {
+      for (const c of g.cursos) {
+        linhas.push([g.mod, c.nome || '', textoCH(c), textoValidade(c), Number(c.valor) || 0]);
+      }
+    }
+    const ws = XLSX.utils.aoa_to_sheet(linhas);
+    ws['!cols'] = [{ wch: 16 }, { wch: 62 }, { wch: 14 }, { wch: 22 }, { wch: 14 }];
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } }];
+    ws['!autofilter'] = { ref: `A4:E${linhas.length}` };
+    for (let r = 4; r < linhas.length; r++) {
+      const cel = ws[XLSX.utils.encode_cell({ r, c: 4 })];
+      if (cel) cel.z = '"R$" #,##0.00';
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Tabela de preços');
+    XLSX.writeFile(wb, `Tabela de Precos SafeSeg ${dataArquivo()}.xlsx`);
+  };
+  // ---------- fim da tabela de preços ----------
+
 
   carregarCursos();
 </script>
