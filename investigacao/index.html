@@ -211,7 +211,7 @@ const CATS=[
  {k:'meio',n:'Meio ambiente',top:0,d:'Layout, piso, iluminação, clima, ruído, organização do local'},
  {k:'medida',n:'Medida',top:0,d:'Inspeções, controles, indicadores, monitoramento, calibração'}
 ];
-const TIPOS_OC=['Acidente típico','Acidente de trajeto','Doença relacionada ao trabalho','Quase acidente (evento perigoso)','Incidente com dano material'];
+const TIPOS_OC=['Acidente típico','Acidente de trajeto','Doença relacionada ao trabalho','Quase acidente (evento perigoso)','Incidente com dano material','Acidente de processo (vazamento, incêndio ou explosão)','Incidente de processo (desvio ou falha de barreira, sem perda grave)'];
 const TIPOS_NBR=['Queda de pessoa com diferença de nível','Queda de pessoa em mesmo nível','Impacto de pessoa contra objeto','Impacto sofrido pela pessoa (objeto em movimento ou em queda)','Aprisionamento em, sob ou entre objetos','Atrito ou abrasão','Reação do corpo a seus movimentos','Esforço excessivo','Exposição à energia elétrica','Contato com temperatura extrema (calor ou frio)','Contato com produto químico (inalação, ingestão ou absorção)','Exposição a radiação, ruído ou vibração','Acidente com veículo ou equipamento móvel','Ataque de animal','Outro'];
 const NATUREZAS=['Contusão','Corte ou laceração','Escoriação','Fratura','Entorse ou distensão','Luxação','Queimadura','Amputação','Esmagamento','Perfuração','Corpo estranho nos olhos','Choque elétrico','Intoxicação','Lesão múltipla','Sem lesão aparente','Outra'];
 const GRAV_REAL=['Sem lesão','Primeiros socorros','Sem afastamento','Com afastamento','Grave (internação ou incapacidade)','Fatal'];
@@ -365,6 +365,100 @@ const GENERICAS={
 };
 const ROTEIRO=['Conte, com suas palavras, o que você estava fazendo antes do acidente.','Onde você estava e o que você viu acontecer?','Como essa tarefa costuma ser feita no dia a dia? Hoje foi diferente?','O que estava diferente do normal (equipamento, material, clima, pessoas, prazo)?','Já aconteceu algo parecido antes, mesmo sem ninguém se machucar?','Que dificuldades existem para fazer essa tarefa do jeito do procedimento?','O que você acha que poderia ter evitado o acidente?','Tem mais alguém que viu ou que pode ajudar a entender o que aconteceu?'];
 
+/* ===== Segurança de processo (CCPS Process Safety Metrics / API RP 754, NR-13, NR-20) ===== */
+const TIPOS_PROC=['Acidente de processo (vazamento, incêndio ou explosão)','Incidente de processo (desvio ou falha de barreira, sem perda grave)'];
+const CATS_PROC=[
+ {k:'proj',n:'Projeto e tecnologia',top:1,d:'Projeto do equipamento, materiais, dimensionamento, alívio de pressão, layout'},
+ {k:'ativ',n:'Integridade de ativos',top:1,d:'Inspeção, manutenção, NR-13, teste de PSV, instrumentos e intertravamentos'},
+ {k:'oper',n:'Procedimentos e operação',top:1,d:'Procedimentos, permissão de trabalho, partida e parada, limites operacionais'},
+ {k:'pess',n:'Pessoas e fatores humanos',top:0,d:'Capacitação, carga de trabalho, passagem de turno, alarmes, supervisão'},
+ {k:'moc',n:'Gestão de mudanças',top:0,d:'Mudanças sem análise, bypass de intertravamento, instalações provisórias'},
+ {k:'risc',n:'Riscos e emergência',top:0,d:'Análise de riscos (HAZOP, APR), detecção, plano de resposta a emergências'}
+];
+const GENERICAS_PROC={
+ proj:['Equipamento ou material inadequado para a pressão, temperatura ou produto','Alívio de pressão (PSV) subdimensionado ou ausente','Projeto ou alteração sem análise de riscos de processo','Ponto de dreno, purga ou amostragem sem dupla barreira'],
+ ativ:['Inspeção periódica vencida ou não realizada (NR-13)','Corrosão, erosão ou fadiga não detectada a tempo','PSV sem teste ou calibração no prazo','Instrumento ou intertravamento com defeito conhecido sem correção','Falha repetitiva sem análise da causa'],
+ oper:['Procedimento operacional inexistente ou desatualizado para a tarefa','Operação fora do limite operacional seguro','Partida, parada ou drenagem sem procedimento passo a passo','Permissão de trabalho não identificou o risco de liberação','Bloqueio e isolamento do equipamento incompletos'],
+ pess:['Operador sem capacitação específica no sistema','Passagem de turno sem informar a condição do equipamento','Equipe reduzida ou carga de trabalho alta no turno','Alarmes em excesso dificultando a resposta do operador','Supervisão ausente em tarefa crítica'],
+ moc:['Mudança no equipamento, produto ou procedimento sem gestão de mudanças (MOC)','Intertravamento em bypass sem autorização e sem prazo','Reparo provisório virou permanente','Troca de pessoal ou de empresa terceira sem análise de impacto'],
+ risc:['Cenário não previsto na análise de riscos','Recomendação de análise de riscos anterior não implementada','Detecção de gás ausente, mal posicionada ou sem manutenção','Plano de resposta a emergências não cobria o cenário','Incidentes anteriores sem investigação ou sem tratamento']
+};
+/* Quantidades limite por categoria (kg; [ao ar livre, ambiente fechado]) — CCPS v4.1 / API RP 754. Categoria sugerida é estimativa: confira na norma. */
+const TRC=[
+ {k:'TRC-1',n:'TRC-1 · Tóxico por inalação, zona A',t1:[5,.5],t2:[.5,.25]},
+ {k:'TRC-2',n:'TRC-2 · Tóxico por inalação, zona B (ex.: cloro, H2S)',t1:[25,2.5],t2:[2.5,1.25]},
+ {k:'TRC-3',n:'TRC-3 · Tóxico por inalação, zona C',t1:[100,10],t2:[10,5]},
+ {k:'TRC-4',n:'TRC-4 · Tóxico por inalação, zona D (ex.: amônia)',t1:[200,20],t2:[20,10]},
+ {k:'TRC-5',n:'TRC-5 · Gases inflamáveis e líquidos muito voláteis (ex.: GLP, gás natural, hidrogênio)',t1:[500,50],t2:[50,25]},
+ {k:'TRC-6',n:'TRC-6 · Líquidos inflamáveis (ex.: gasolina, etanol, hexano)',t1:[1000,100],t2:[100,50]},
+ {k:'TRC-7',n:'TRC-7 · Líquidos combustíveis e tóxicos moderados (ex.: diesel)',t1:[2000,200],t2:[200,100]},
+ {k:'TRC-8',n:'TRC-8 · Demais materiais perigosos (somente Tier 2)',t1:null,t2:[1000,500]},
+ {k:'NA',n:'Sem quantidade limite (vapor, água quente, ar comprimido, nitrogênio, poeira)',t1:null,t2:null}
+];
+/* [nome, categoria sugerida, estado típico, inflamável ou combustível (NR-20)] */
+const SUBST=[
+ ['Amônia (NH3)','TRC-4','Líquido bifásico (flash)',0],['Cloro','TRC-2','Gás ou vapor',0],['Sulfeto de hidrogênio (H2S)','TRC-2','Gás ou vapor',0],
+ ['GLP (propano / butano)','TRC-5','Líquido bifásico (flash)',1],['Gás natural / metano','TRC-5','Gás ou vapor',1],['Hidrogênio','TRC-5','Gás ou vapor',1],
+ ['Hexano (extração de óleo)','TRC-6','Líquido',1],['Gasolina','TRC-6','Líquido',1],['Etanol','TRC-6','Líquido',1],['Óleo diesel','TRC-7','Líquido',1],
+ ['Óleo vegetal ou térmico quente','','Líquido',1],['Ácido ou base forte (sulfúrico, soda cáustica)','','Líquido',0],
+ ['Vapor d’água','NA','Gás ou vapor',0],['Água quente ou condensado','NA','Líquido',0],['Ar comprimido','NA','Gás ou vapor',0],['Nitrogênio','NA','Gás ou vapor',0],
+ ['Poeira combustível (farelo, grãos, açúcar)','NA','Sólido ou pó',1],['Outra','','',0]
+];
+const EQUIP_PROC=['Vaso de pressão','Caldeira','Tubulação','Tanque de armazenamento','Compressor','Bomba','Trocador de calor ou condensador','Evaporador','Válvula ou PSV','Mangote ou mangueira','Reator','Secador','Silo ou elevador','Outro'];
+const FASES_PROC=['Operação normal','Partida','Parada','Drenagem ou purga','Manutenção','Limpeza','Carga ou descarga','Amostragem','Teste ou comissionamento','Emergência'];
+const EVENTOS_PROC=['Vazamento ou liberação','Incêndio','Explosão','Ruptura de equipamento','Abertura de PSV ou disco de ruptura','Sobrepressão ou superaquecimento','Reação descontrolada','Acionamento de intertravamento (SIS)'];
+const SINAIS_T3=['Operação fora do limite operacional seguro','Demanda em sistema de segurança (intertravamento, PSV)','Resultado de inspeção fora do limite aceitável'];
+/* Camadas de proteção típicas: [nome, lado, tipo] */
+const CAMADAS=[
+ ['Projeto inerentemente seguro (menor inventário, pressão ou temperatura)','Prevenção','Física / engenharia'],
+ ['Controle básico do processo (instrumentação e controle)','Prevenção','Física / engenharia'],
+ ['Alarme crítico com resposta do operador','Prevenção','Supervisão'],
+ ['Intertravamento ou sistema instrumentado de segurança (SIS)','Prevenção','Física / engenharia'],
+ ['Válvula de segurança (PSV) ou disco de ruptura','Prevenção','Física / engenharia'],
+ ['Inspeção e manutenção do equipamento (NR-13)','Prevenção','Administrativa'],
+ ['Procedimento operacional e permissão de trabalho','Prevenção','Administrativa'],
+ ['Detecção de gás com alarme','Mitigação','Emergência / resposta'],
+ ['Ventilação ou exaustão de emergência','Mitigação','Física / engenharia'],
+ ['Contenção secundária (dique, bacia, cortina d’água)','Mitigação','Física / engenharia'],
+ ['Válvula de bloqueio remoto ou parada de emergência','Mitigação','Física / engenharia'],
+ ['Plano de resposta a emergências e brigada','Mitigação','Emergência / resposta'],
+ ['EPI de fuga e resgate (máscara, equipamento autônomo)','Mitigação','EPI']
+];
+const TEMAS_PROC=[
+{id:'amonia',n:'Amônia e refrigeração',nr:['NR-13','NR-36','NBR 16069'],tipo:10,proc:1,
+ kw:['amônia','amonia','nh3','refrigeração','refrigeracao','separador de líquido','sala de máquinas','evaporador','condensador evaporativo','dreno de óleo','recirculador','frigorífico','frigorifico','câmara fria'],
+ c:{metodo:['Drenagem de óleo sem procedimento ou sem acompanhamento contínuo'],maquina:['Válvula de dreno sem fechamento automático por mola'],mao:['Operador de refrigeração sem capacitação específica em amônia'],material:['Junta, gaxeta ou mangote incompatível com amônia'],meio:['Ventilação de emergência da sala de máquinas inoperante'],medida:['Detectores de amônia sem calibração ou teste periódico']},
+ cp:{proj:['Dreno de óleo sem válvula de fechamento rápido com mola','Sala de máquinas sem ventilação de emergência dimensionada'],ativ:['Detector de amônia sem calibração no prazo','Corrosão sob isolamento não inspecionada','Vaso de amônia com inspeção NR-13 vencida'],oper:['Drenagem de óleo sem procedimento e sem acompanhamento contínuo','Válvula de dreno deixada aberta durante a drenagem'],pess:['Operador sem capacitação específica em refrigeração por amônia','Um único operador no turno para toda a sala de máquinas'],moc:['Exaustor de emergência retirado para manutenção sem medida compensatória'],risc:['Vazamento no dreno de óleo não previsto na análise de riscos','Plano de emergência sem cenário de vazamento de amônia em ambiente fechado']},
+ b:['Válvula de dreno com fechamento automático por mola','Procedimento de drenagem de óleo com acompanhamento contínuo','Detecção de gás com alarme','Ventilação ou exaustão de emergência','EPI de fuga e resgate (máscara, equipamento autônomo)','Plano de resposta a emergências e brigada'],
+ a:[['Instalar válvula de dreno de fechamento rápido com mola em todos os pontos de drenagem de óleo','Engenharia'],['Interligar o detector de amônia à exaustão de emergência','Engenharia'],['Reduzir o inventário de amônia (sistema de baixa carga ou fluido secundário)','Substituição'],['Criar procedimento de drenagem de óleo com acompanhamento contínuo','Administrativa'],['Incluir os detectores de amônia no plano de calibração com teste de resposta','Administrativa']],
+ ame:['Dreno de óleo aberto sem acompanhamento','Corrosão em tubulação ou vaso','Golpe de líquido no compressor','Sobrepressão por falha de válvula','Impacto mecânico em tubulação'],
+ con:['Intoxicação de trabalhadores','Nuvem de amônia atingindo outros setores ou a vizinhança','Atmosfera inflamável em ambiente fechado','Parada da produção e perda de produto']},
+{id:'inflamavel',n:'Inflamáveis, incêndio e explosão',nr:['NR-20','NR-23','NR-10'],tipo:9,proc:1,
+ kw:['inflamável','inflamavel','incêndio','incendio','explosão','explosao','glp','gás natural','gas natural','hexano','solvente','gasolina','etanol','diesel','chama','ignição','ignicao','faísca','faisca','extração de óleo','extracao de oleo'],
+ c:{metodo:['Trabalho a quente sem permissão e sem medição de gases'],maquina:['Equipamento elétrico sem certificação para atmosfera explosiva'],mao:['Capacitação NR-20 incompatível com a instalação'],material:['Recipiente ou mangueira inadequada para inflamável'],meio:['Fonte de ignição perto da área classificada'],medida:['Detector de gás inflamável ausente ou sem calibração']},
+ cp:{proj:['Área classificada com equipamentos elétricos sem certificação Ex','Tanque sem corta-chamas ou respiro adequado'],ativ:['Aterramento e equipotencialização sem inspeção','Detector de gás inflamável sem calibração'],oper:['Trabalho a quente sem permissão e sem medição de explosividade','Transferência de inflamável sem procedimento'],pess:['Capacitação NR-20 incompatível com a classe da instalação'],moc:['Mudança de produto, vazão ou equipamento sem análise de riscos'],risc:['Análise de riscos da instalação (NR-20) desatualizada','Plano de resposta não previa incêndio nesse ponto']},
+ b:['Classificação de áreas e equipamentos certificados (Ex)','Aterramento e equipotencialização','Permissão de trabalho a quente com medição de gases','Detecção de gás com alarme','Válvula de bloqueio remoto ou parada de emergência','Combate a incêndio fixo (sprinkler, espuma, hidrantes)'],
+ a:[['Instalar detecção de gás inflamável com bloqueio automático do fornecimento','Engenharia'],['Adequar os equipamentos elétricos da área classificada (certificação Ex)','Engenharia'],['Substituir o produto por outro menos inflamável','Substituição'],['Revisar a análise de riscos da instalação conforme a NR-20','Administrativa'],['Implantar permissão de trabalho a quente com medição contínua de explosividade','Administrativa']],
+ ame:['Vazamento em junta, válvula ou mangueira','Transbordamento de tanque','Ruptura por corrosão','Trabalho a quente perto do produto'],
+ con:['Incêndio com queimaduras','Explosão com dano à estrutura','Fumaça tóxica','Contaminação do solo ou da água']},
+{id:'pressao',n:'Vasos de pressão, caldeiras e vapor',nr:['NR-13'],tipo:9,proc:1,
+ kw:['caldeira','vaso de pressão','vaso de pressao','vapor','psv','válvula de segurança','valvula de seguranca','autoclave','ruptura','manômetro','manometro','condensado','pressurizado','sobrepressão','sobrepressao'],
+ c:{metodo:['Operação da caldeira sem procedimento ou fora da faixa'],maquina:['Válvula de segurança sem teste ou travada'],mao:['Operador sem treinamento NR-13'],material:['Material da tubulação incompatível com pressão e temperatura'],meio:['Equipamento sem acesso seguro para inspeção'],medida:['Inspeção de segurança NR-13 vencida']},
+ cp:{proj:['Válvula de segurança subdimensionada ou mal posicionada','Equipamento sem prontuário ou alterado sem projeto'],ativ:['Inspeção de segurança periódica (NR-13) vencida','PSV sem teste de abertura no prazo','Manômetro sem calibração ou ilegível'],oper:['Operação acima da pressão máxima de trabalho admissível (PMTA)','Abertura de equipamento ainda pressurizado'],pess:['Operador de caldeira ou de unidade de processo sem treinamento NR-13'],moc:['Reparo ou alteração no vaso sem projeto e sem inspeção extraordinária'],risc:['Falha conhecida do equipamento sem análise de riscos']},
+ b:['Válvula de segurança (PSV) ou disco de ruptura','Inspeção e manutenção do equipamento (NR-13)','Intertravamento ou sistema instrumentado de segurança (SIS)','Procedimento de despressurização antes da abertura','Plano de resposta a emergências e brigada'],
+ a:[['Instalar intertravamento de nível baixo e pressão alta com corte do queimador','Engenharia'],['Substituir a PSV e implantar teste periódico com registro','Engenharia'],['Regularizar o prontuário e as inspeções de segurança NR-13','Administrativa'],['Criar procedimento de despressurização e bloqueio antes de abrir o equipamento','Administrativa']],
+ ame:['Sobrepressão por falha de controle','Corrosão ou fadiga do material','Nível baixo de água na caldeira','Abertura com o equipamento pressurizado'],
+ con:['Queimadura por vapor ou condensado','Ruptura com projeção de fragmentos','Parada da produção']},
+{id:'poeira',n:'Poeira combustível, silos e secadores',nr:['NR-33','NR-12','NR-23'],tipo:9,proc:1,
+ kw:['poeira','farelo','grão','grao','silo','secador','elevador de canecas','moega','filtro de mangas','ciclone','moinho','armazém','armazem','autoaquecimento','combustão espontânea'],
+ c:{metodo:['Limpeza de poeira acumulada sem rotina definida'],maquina:['Elevador sem sensor de desalinhamento e temperatura'],mao:['Equipe sem treinamento sobre poeira combustível'],material:['Produto com umidade fora da faixa'],meio:['Poeira acumulada em vigas e equipamentos'],medida:['Sem monitoramento de temperatura do produto armazenado']},
+ cp:{proj:['Equipamento sem painel de alívio ou supressão de explosão','Sem isolamento entre equipamentos (propagação da explosão)'],ativ:['Mancais e correia do elevador sem monitoramento','Filtro de mangas sem manutenção'],oper:['Acúmulo de poeira sem rotina de limpeza','Secador operado fora da temperatura'],pess:['Equipe sem treinamento sobre poeira combustível'],moc:['Mudança de produto ou de umidade sem análise'],risc:['Poeira combustível fora da análise de riscos','Fontes de ignição não controladas na área de poeira']},
+ b:['Painel de alívio ou supressão de explosão','Sensores de temperatura e desalinhamento no elevador','Rotina de limpeza de poeira acumulada','Permissão de trabalho a quente com medição de gases','Combate a incêndio fixo (sprinkler, espuma, hidrantes)'],
+ a:[['Instalar sensores de desalinhamento, rotação e temperatura de mancais com parada automática','Engenharia'],['Instalar painéis de alívio de explosão e válvulas de isolamento nos dutos','Engenharia'],['Implantar rotina de limpeza com aspiração industrial adequada','Administrativa'],['Controlar trabalho a quente na área de poeira com permissão específica','Administrativa']],
+ ame:['Mancal superaquecido','Faísca de trabalho a quente','Autoaquecimento do produto','Eletricidade estática'],
+ con:['Incêndio no silo ou secador','Explosão primária e secundária','Queimaduras e soterramento','Perda do armazém e da produção']}
+];
+
 /* ===== Núcleo ===== */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -406,7 +500,7 @@ const DB={db:null,
  del(id){return new Promise((ok,er)=>{const r=DB.tx('readwrite').delete(id);r.onsuccess=()=>ok();r.onerror=()=>er(r.error)})}
 };
 const CFG_KEY='safeseg-investigacao-cfg';
-let CFG=Object.assign({resp:'Deverson R. F. Pomerenk',reg:'Técnico em Segurança do Trabalho · MTE 0027116/PR',emp:'SafeSeg Segurança do Trabalho',hht:'',ano:String(new Date().getFullYear())},JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));
+let CFG=Object.assign({resp:'Deverson R. F. Pomerenk',reg:'Técnico em Segurança do Trabalho · MTE 0027116/PR',emp:'SafeSeg Segurança do Trabalho',hht:'',usd:'5,50',ano:String(new Date().getFullYear())},JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));
 const saveCfg=()=>localStorage.setItem(CFG_KEY,JSON.stringify(CFG));
 
 let INVS=[],cur=null,tab='oc',subAna='bar';
@@ -416,32 +510,34 @@ function novaInv(){
  const n=INVS.filter(i=>(i.codigo||'').includes('-'+ano+'-')).map(i=>+i.codigo.split('-')[2]||0);
  const seq=(n.length?Math.max(...n):0)+1;
  return {id:uid(),codigo:'INV-'+ano+'-'+String(seq).padStart(3,'0'),criado:Date.now(),atualizado:Date.now(),status:'Em andamento',
-  ident:{empresa:'',cnpj:'',unidade:'',setor:'',local:'',data:'',hora:'',tipo:'Acidente típico',grav:'',sev:0,prob:0,atividade:'',rotina:'Rotineira',equip:'',tipoNbr:'',dataInicio:hoje(),cat:{emitida:'',numero:'',data:''}},
+  ident:{empresa:'',cnpj:'',unidade:'',setor:'',local:'',data:'',hora:'',tipo:'Acidente típico',grav:'',sev:0,prob:0,atividade:'',rotina:'Rotineira',equip:'',tipoNbr:'',envProc:'',dataInicio:hoje(),cat:{emitida:'',numero:'',data:''}},
   comissao:[{nome:CFG.resp,funcao:CFG.reg,papel:'Coordenador da investigação'}],
   vit:{nome:'',cpf:'',matricula:'',funcao:'',vinculo:'Empregado próprio',terceira:'',admissao:'',dataFuncao:'',nasc:'',inicioJornada:'',turno:'',trein:[],aso:{data:'',res:'Apto'},epis:[],antecedentes:'',lesao:{nat:[],partes:[],agente:'',desc:''},afast:{dias:'',debitados:'',retorno:''}},
   localHist:{condicoes:'',manutencao:'',anteriores:''},
   relato:'',tempo:[],entrevistas:[],fotos:[],docs:DOCS0.map(n=>({n,s:''})),
-  barreiras:[],ishi:{efeito:'',c:{metodo:[],maquina:[],mao:[],material:[],meio:[],medida:[]}},porques:[],
+  barreiras:[],ishi:{efeito:'',modelo:'',c:{metodo:[],maquina:[],mao:[],material:[],meio:[],medida:[],proj:[],ativ:[],oper:[],pess:[],moc:[],risc:[]}},porques:[],
+  proc:{sistema:'',equip:'',tag:'',tipoEq:'',nr13:'',fase:'',ponto:'',pressao:'',temp:'',eventos:[],lopc:'',subst:'',substOutra:'',estado:'',trc:'',qtd:'',dur:'',amb:'',destino:'',vit:'',emp:'',terc:'',evac:'',com:'',ambI:'',pae:'',custo:'',prodH:'',prodR:'',imagem:'',grande:'',sinais:[],moc:'',mocDesc:'',tierM:'',comSt:{},comDt:{},comOb:{}},
+  bow:{perigo:'',top:'',ameacas:[],conseq:[]},
   concl:{resumo:'',contrib:'',licoes:''},acoes:[]};
 }
 const DOCS0=['Permissão de Trabalho / APR da tarefa','Procedimento operacional da tarefa','Ficha de entrega de EPI','Certificados de treinamento do acidentado','ASO do acidentado','Registro de manutenção do equipamento','Inventário de riscos do PGR (setor)','Imagens de câmeras (CFTV)','Ordem de serviço de segurança'];
-function norm(i){const b=novaInv();const m=(t,s)=>{for(const k in s){if(t[k]===undefined)t[k]=s[k];else if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&typeof t[k]==='object')m(t[k],s[k])}};m(i,Object.assign(b,{id:i.id,codigo:i.codigo}));for(const c of CATS)i.ishi.c[c.k]=i.ishi.c[c.k]||[];return i}
+function norm(i){const b=novaInv();const m=(t,s)=>{for(const k in s){if(t[k]===undefined)t[k]=s[k];else if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&typeof t[k]==='object')m(t[k],s[k])}};m(i,Object.assign(b,{id:i.id,codigo:i.codigo}));for(const c of [...CATS,...CATS_PROC])i.ishi.c[c.k]=i.ishi.c[c.k]||[];return i}
 
 let saveT=null;
 function dirty(){cur.atualizado=Date.now();const s=$('savest');if(s)s.textContent='Salvando…';clearTimeout(saveT);saveT=setTimeout(salvar,450)}
 async function salvar(){if(!cur)return;try{await DB.put(cur);const s=$('savest');if(s)s.textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){toast('Não consegui salvar: '+e.message,5000)}}
 
 /* ===== Temas detectados (inteligência local, sem internet) ===== */
-function textoInv(i){return low([i.ident.atividade,i.ident.equip,i.ident.local,i.ident.setor,i.relato,i.ident.tipoNbr,i.vit.lesao.agente,i.vit.lesao.desc,...i.tempo.map(t=>t.desc),...i.entrevistas.map(e=>e.decl)].join(' \n '))}
-function temas(i){const t=textoInv(i);const r=[];for(const T of TEMAS){let s=0;for(const k of T.kw)if(t.includes(k))s++;if(s)r.push({T,s})}if(low(i.ident.tipo).includes('trajeto')&&!r.find(x=>x.T.id==='trajeto'))r.push({T:TEMAS.find(x=>x.id==='trajeto'),s:9});return r.sort((a,b)=>b.s-a.s).map(x=>x.T)}
+function textoInv(i){return low([i.ident.atividade,i.ident.equip,i.ident.local,i.ident.setor,i.relato,i.ident.tipoNbr,i.vit.lesao.agente,i.vit.lesao.desc,...i.tempo.map(t=>t.desc),...i.entrevistas.map(e=>e.decl),i.proc.sistema,i.proc.equip,i.proc.tipoEq,i.proc.ponto,i.proc.subst,i.proc.substOutra,...i.proc.eventos].join(' \n '))}
+function temas(i){const t=textoInv(i);const r=[];for(const T of [...TEMAS,...TEMAS_PROC]){let s=0;for(const k of T.kw)if(t.includes(k))s++;if(s)r.push({T,s})}if(low(i.ident.tipo).includes('trajeto')&&!r.find(x=>x.T.id==='trajeto'))r.push({T:TEMAS.find(x=>x.id==='trajeto'),s:9});return r.sort((a,b)=>b.s-a.s).map(x=>x.T)}
 function blameHit(s){s=low(s);return BLAME.find(w=>s.includes(w))}
-function causasRaiz(i){const r=[];for(const c of CATS)for(const z of i.ishi.c[c.k])if(z.raiz&&z.st!=='Descartada')r.push({id:z.id,txt:z.t,cat:c.n,orig:'Ishikawa'});for(const p of i.porques){const l=[...p.p].reverse().find(x=>x&&x.trim());if(p.raiz&&l)r.push({id:p.id,txt:l,cat:p.cat||'5 porquês',orig:'5 porquês'})}return r}
-function todasCausas(i){const r=[];for(const c of CATS)for(const z of i.ishi.c[c.k])r.push(Object.assign({cat:c},z));return r}
+function causasRaiz(i){const r=[];for(const c of cats(i))for(const z of i.ishi.c[c.k])if(z.raiz&&z.st!=='Descartada')r.push({id:z.id,txt:z.t,cat:c.n,orig:'Ishikawa'});for(const p of i.porques){const l=[...p.p].reverse().find(x=>x&&x.trim());if(p.raiz&&l)r.push({id:p.id,txt:l,cat:p.cat||'5 porquês',orig:'5 porquês'})}return r}
+function todasCausas(i){const r=[];for(const c of cats(i))for(const z of i.ishi.c[c.k])r.push(Object.assign({cat:c},z));return r}
 function horasTrab(i){const a=i.vit.inicioJornada,b=i.ident.hora;if(!a||!b)return null;const[h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let d=(h2*60+m2)-(h1*60+m1);if(d<0)d+=1440;return d/60}
 function tempoStr(d){if(d==null||isNaN(d))return'';if(d<0)return'data inválida';const a=Math.floor(d/365),m=Math.floor((d%365)/30);if(a)return plural(a,'ano','anos')+(m?' e '+plural(m,'mês','meses'):'');if(m)return plural(m,'mês','meses')+(d%30?' e '+plural(d%30,'dia','dias'):'');return plural(d,'dia','dias')}
 function proxUtil(s){const d=pDate(s);if(!d)return null;do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);return d.toISOString().slice(0,10)}
-function precisaCAT(i){return ['Acidente típico','Acidente de trajeto','Doença relacionada ao trabalho'].includes(i.ident.tipo)}
-function comLesao(i){return !['Quase acidente (evento perigoso)','Incidente com dano material'].includes(i.ident.tipo)}
+function precisaCAT(i){return ['Acidente típico','Acidente de trajeto','Doença relacionada ao trabalho'].includes(i.ident.tipo)||(TIPOS_PROC.includes(i.ident.tipo)&&i.proc.vit==='Sim')}
+function comLesao(i){if(TIPOS_PROC.includes(i.ident.tipo))return i.proc.vit==='Sim';return !['Quase acidente (evento perigoso)','Incidente com dano material'].includes(i.ident.tipo)}
 function riscoCor(s,p){const v=s*p;return v>=15?'#DC2626':v>=8?'#F97316':v>=4?'#FACC15':'#4ADE80'}
 function riscoNome(s,p){const v=s*p;return v>=15?'Crítico':v>=8?'Alto':v>=4?'Moderado':'Baixo'}
 
@@ -462,8 +558,9 @@ function render(){
  $('nav').hidden=false;$('sub').innerHTML=`<b style="color:var(--tx)">${esc(cur.codigo)}</b> · ${esc(cur.ident.empresa||'empresa não informada')} · <span id="savest" class="savest">Salvo</span>`;
  $('topActs').innerHTML=`<button class="ib" data-a="home">${IC.back}<span>Investigações</span></button><button class="ib pri" data-a="pdf">${IC.pdf}<span>Relatório PDF</span></button>`;
  const rv=revisao(cur);
- $('navIn').innerHTML=TABS.map(([k,n],i)=>`<button data-tab="${k}" aria-selected="${tab===k}" class="${rv.abaOk[k]?'done':''}"><span class="n">${rv.abaOk[k]?'✓':i+1}</span>${n}</button>`).join('');
- m.innerHTML=({oc:tOc,pes:tPes,fat:tFat,evi:tEvi,ana:tAna,aca:tAca,rel:tRel})[tab]();
+ if(tab==='pro'&&!isProc(cur))tab='oc';
+ $('navIn').innerHTML=tabs(cur).map(([k,n],i)=>`<button data-tab="${k}" aria-selected="${tab===k}" class="${rv.abaOk[k]?'done':''}"><span class="n">${rv.abaOk[k]?'✓':i+1}</span>${n}</button>`).join('');
+ let html=({oc:tOc,pro:tPro,pes:tPes,fat:tFat,evi:tEvi,ana:tAna,aca:tAca,rel:tRel})[tab]();if(isProc(cur)&&tab!=='pro')html=html.replace(/<b>Etapa (\d) ·/,(x,n)=>n>1?`<b>Etapa ${+n+1} ·`:x);m.innerHTML=html;
  if(tab==='ana'&&subAna==='ish')desenhaIshi();
 }
 function rerender(){const y=scrollY;render();scrollTo(0,y)}
@@ -471,21 +568,22 @@ function rerender(){const y=scrollY;render();scrollTo(0,y)}
 /* ----- Início ----- */
 function home(){
  const L=[...INVS].sort((a,b)=>b.atualizado-a.atualizado);
- const k={tot:L.length,afa:0,dp:0,ab:0,venc:0,conc:0,quase:0};const pc={};CATS.forEach(c=>pc[c.n]=0);const tp={};
+ const k={tot:L.length,afa:0,dp:0,ab:0,venc:0,conc:0,quase:0,proc:0,t1:0,t2:0,t1a:0};const pc={};[...CATS,...CATS_PROC].forEach(c=>pc[c.n]=0);const tp={};
  for(const i of L){if(i.status!=='Em andamento')k.conc++;if(i.ident.tipo.startsWith('Quase'))k.quase++;
   const d=+i.vit.afast.dias||0;if(d>0)k.afa++;k.dp+=d+(+i.vit.afast.debitados||0);
-  for(const a of i.acoes){if(a.st!=='Concluída'){k.ab++;if(a.quando&&a.quando<hoje())k.venc++}}
-  for(const c of CATS)pc[c.n]+=i.ishi.c[c.k].filter(z=>z.raiz&&z.st!=='Descartada').length;
+  for(const a of i.acoes){if(a.st!=='Concluída'){k.ab++;if(a.qd&&a.qd<hoje())k.venc++}}
+  if(isProc(i)){k.proc++;const t=tierFinal(i).t;if(t===1){k.t1++;if((i.ident.data||'').startsWith(CFG.ano))k.t1a++}if(t===2)k.t2++}
+  for(const c of cats(i))pc[c.n]+=i.ishi.c[c.k].filter(z=>z.raiz&&z.st!=='Descartada').length;
   if(i.ident.tipoNbr)tp[i.ident.tipoNbr]=(tp[i.ident.tipoNbr]||0)+1}
  const ano=CFG.ano,doAno=L.filter(i=>(i.ident.data||'').startsWith(ano)&&!i.ident.tipo.startsWith('Quase')&&!i.ident.tipo.startsWith('Incidente'));
  const hht=+String(CFG.hht).replace(/\./g,'').replace(',','.')||0;
  const nAc=doAno.length,dAno=doAno.reduce((s,i)=>s+(+i.vit.afast.dias||0)+(+i.vit.afast.debitados||0),0);
  const tf=hht?(nAc*1e6/hht).toFixed(2).replace('.',','):'—',tg=hht?Math.round(dAno*1e6/hht):'—';
- const mx=Math.max(1,...Object.values(pc));
+ const mx=Math.max(1,...Object.values(pc));const pcats=[...CATS,...CATS_PROC.filter(c=>pc[c.n])];const pser=hht&&k.proc?(k.t1a*2e5/hht).toFixed(2).replace('.',','):'';
  let h=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Investigações</h2><span class="sp"></span><button class="ib" data-a="exemplo">${IC.spark}<span>Abrir exemplo pronto</span></button><button class="ib pri" data-a="nova">${IC.plus}<span>Nova investigação</span></button></div>`;
- h+=`<div class="kpis"><div class="kpi"><div class="v">${k.tot}</div><div class="l">Investigações registradas</div></div><div class="kpi"><div class="v">${k.tot-k.conc}</div><div class="l">Em andamento</div></div><div class="kpi"><div class="v">${k.quase}</div><div class="l">Quase acidentes analisados</div></div><div class="kpi"><div class="v">${k.afa}</div><div class="l">Com afastamento</div></div><div class="kpi"><div class="v">${k.ab}</div><div class="l">Ações em aberto</div></div><div class="kpi ${k.venc?'bad':'ok'}"><div class="v">${k.venc}</div><div class="l">Ações com prazo vencido</div></div></div>`;
- if(L.length){h+=`<div class="grid g2"><div class="card"><h3 style="margin-top:0">Onde estão as causas raiz (todas as investigações)</h3><div class="pareto">${CATS.map(c=>`<div class="r"><span>${c.n}</span><span class="b"><i style="width:${pc[c.n]/mx*100}%"></i></span><b>${pc[c.n]}</b></div>`).join('')}</div><p class="hint" style="margin:8px 0 0">Mostra onde o sistema de gestão mais falha. Ações nas categorias do topo têm mais efeito.</p></div>
- <div class="card"><h3 style="margin-top:0">Taxas de ${esc(ano)} (NBR 14280)</h3><div class="grid g2"><div class="kpi" style="padding:8px 10px"><div class="v" style="font-size:28px">${tf}</div><div class="l">Taxa de frequência</div></div><div class="kpi" style="padding:8px 10px"><div class="v" style="font-size:28px">${tg}</div><div class="l">Taxa de gravidade</div></div></div><p class="hint" style="margin:8px 0 0">${hht?`${nAc} acidentes e ${dAno} dias perdidos e debitados em ${esc(CFG.hht)} horas-homem trabalhadas.`:'Informe as horas-homem trabalhadas do ano nas configurações para calcular.'}</p></div></div>`}
+ h+=`<div class="kpis"><div class="kpi"><div class="v">${k.tot}</div><div class="l">Investigações registradas</div></div><div class="kpi"><div class="v">${k.tot-k.conc}</div><div class="l">Em andamento</div></div><div class="kpi"><div class="v">${k.quase}</div><div class="l">Quase acidentes analisados</div></div><div class="kpi"><div class="v">${k.afa}</div><div class="l">Com afastamento</div></div><div class="kpi"><div class="v">${k.ab}</div><div class="l">Ações em aberto</div></div><div class="kpi ${k.venc?'bad':'ok'}"><div class="v">${k.venc}</div><div class="l">Ações com prazo vencido</div></div>${k.proc?`<div class="kpi ${k.t1?'bad':''}"><div class="v">${k.t1}</div><div class="l">Eventos de processo Tier 1</div></div><div class="kpi"><div class="v">${k.t2}</div><div class="l">Eventos de processo Tier 2</div></div>`:''}</div>`;
+ if(L.length){h+=`<div class="grid g2"><div class="card"><h3 style="margin-top:0">Onde estão as causas raiz (todas as investigações)</h3><div class="pareto">${pcats.map(c=>`<div class="r"><span>${c.n}</span><span class="b"><i style="width:${pc[c.n]/mx*100}%"></i></span><b>${pc[c.n]}</b></div>`).join('')}</div><p class="hint" style="margin:8px 0 0">Mostra onde o sistema de gestão mais falha. Ações nas categorias do topo têm mais efeito.</p></div>
+ <div class="card"><h3 style="margin-top:0">Taxas de ${esc(ano)} (NBR 14280)</h3><div class="grid g2"><div class="kpi" style="padding:8px 10px"><div class="v" style="font-size:28px">${tf}</div><div class="l">Taxa de frequência</div></div><div class="kpi" style="padding:8px 10px"><div class="v" style="font-size:28px">${tg}</div><div class="l">Taxa de gravidade</div></div></div><p class="hint" style="margin:8px 0 0">${hht?`${nAc} acidentes e ${dAno} dias perdidos e debitados em ${esc(CFG.hht)} horas-homem trabalhadas.`:'Informe as horas-homem trabalhadas do ano nas configurações para calcular.'}${pser?`<br>Taxa Tier 1 de segurança de processo: <b>${pser}</b> por 200 mil horas (${k.t1a} ${k.t1a===1?'evento':'eventos'} em ${esc(ano)}).`:''}</p></div></div>`}
  h+=`<div class="invs">`+(L.length?L.map(i=>{const r=revisao(i);const nm=i.vit.nome||i.ident.atividade||'Sem descrição';
   return`<div class="inv" data-open="${i.id}"><div class="cod">${esc(i.codigo)}</div><div><div class="t">${esc(i.ident.tipo)}${i.ident.setor?' · '+esc(i.ident.setor):''}</div><div class="m">${esc(nm)} · ${i.ident.data?fd(i.ident.data):'data não informada'} · ${esc(i.ident.empresa||'')}</div></div><div class="sc"><span class="pill ${i.status==='Em andamento'?'p-wa':'p-ok'}">${esc(i.status)}</span><div class="row" style="gap:6px;font-size:11.5px;color:var(--mu)">Qualidade ${r.score}%<div class="bar"><i style="width:${r.score}%"></i></div></div></div></div>`}).join(''):`<div class="empty">Nenhuma investigação ainda. Comece uma nova ou abra o exemplo pronto para ver o sistema funcionando.</div>`)+`</div>`;
  return h}
@@ -504,6 +602,7 @@ function tOc(){const I=cur.ident;
  <div class="card"><h3 style="margin-top:0">Classificação</h3><div class="grid g3">
  <label class="f">Tipo de acidente (referência NBR 14280)<select data-p="ident.tipoNbr" data-rr="1">${selOpts(TIPOS_NBR,I.tipoNbr,'Selecione')}</select>${sugTipo()}</label>
  <label class="f">Gravidade real<select data-p="ident.grav" data-rr="1">${selOpts(GRAV_REAL,I.grav,'Selecione')}</select></label>
+ ${TIPOS_PROC.includes(I.tipo)?'':`<label class="f">Houve vazamento, incêndio ou explosão de processo?<select data-p="ident.envProc" data-rr="1">${selOpts(['Não','Sim'],I.envProc,'Selecione')}</select><span class="calc">Se sim, abre a aba Processo (Tier, bow-tie, NR-13 e NR-20).</span></label>`}
  <label class="f">Situação da CAT${precisaCAT(cur)?'':' (não se aplica a este tipo)'}<select data-p="ident.cat.emitida" data-rr="1">${selOpts(['Emitida','Não emitida','Não se aplica'],I.cat.emitida,'Selecione')}</select></label>
  ${I.cat.emitida==='Emitida'?F('Número do recibo da CAT','ident.cat.numero')+F('Data de emissão','ident.cat.data',{t:'date'}):''}
  </div>${catInfo?`<p class="hint" style="margin:10px 0 0">${catInfo}</p>`:''}
@@ -578,23 +677,24 @@ function tEvi(){
 
 /* ----- 5. Análise ----- */
 const SUBS=[['bar','Barreiras'],['ish','Ishikawa'],['why','5 porquês'],['con','Causas e conclusão']];
+function subs(i){return isProc(i)?[SUBS[0],['bow','Bow-tie'],...SUBS.slice(1)]:SUBS}
 function tAna(){
- const ts=temas(cur);
+ const ts=temas(cur);if(subAna==='bow'&&!isProc(cur))subAna='bar';
  let h=`<div class="fase"><b>Etapa 5 · Análise.</b> Entenda por que o sistema permitiu o acidente: quais barreiras falharam, quais fatores contribuíram e quais são as causas raiz. A NR-1 (1.5.5.5.2) pede que a análise considere a atividade real, o ambiente, os materiais, o processo e a organização do trabalho.</div>`;
  h+=`<div class="card" style="padding:12px 14px"><div class="row" style="gap:8px"><span style="font-size:13px;color:var(--mu)">${IC.spark.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px;color:var(--am)"')} Temas identificados no relato:</span>${ts.length?ts.map(t=>`<span class="pill p-am">${esc(t.n)} · ${t.nr.join(', ')}</span>`).join(''):'<span class="calc">nenhum ainda. Preencha a atividade, o equipamento e o relato para receber sugestões.</span>'}</div></div>`;
- h+=`<div class="subnav" style="display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap">${SUBS.map(([k,n])=>`<button class="ib${subAna===k?' pri':''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
- h+=({bar:aBar,ish:aIsh,why:aWhy,con:aCon})[subAna](ts);
+ h+=`<div class="subnav" style="display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap">${subs(cur).map(([k,n])=>`<button class="ib${subAna===k?' pri':''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
+ h+=({bar:aBar,bow:aBow,ish:aIsh,why:aWhy,con:aCon})[subAna](ts);
  return h}
-function aBar(ts){const B=cur.barreiras;const sug=[...new Set(ts.flatMap(t=>t.b))].filter(s=>!B.find(b=>low(b.n)===low(s)));
- return`<div class="card"><div class="row"><h3 style="margin:0">Análise de barreiras</h3><span class="sp"></span><button class="ib sm" data-a="addBar">${IC.plus}Barreira</button></div><p class="hint" style="margin-top:6px">Barreira é tudo o que deveria impedir o acidente: proteção, bloqueio, procedimento, permissão, supervisão, EPI. Para cada uma, diga se funcionou, falhou ou não existia.</p>
- ${sug.length?`<div class="sug" style="margin-bottom:10px">Barreiras esperadas para este tipo de atividade: <div class="chips" style="margin-top:5px">${sug.map(s=>`<span class="chip add" data-addbar="${esc(s)}">${esc(s)}</span>`).join('')}</div></div>`:''}
- ${B.map((b,j)=>`<div class="list-item"><button class="ib sm ghost danger x" data-del="barreiras.${j}">${IC.x}</button><div class="grid g4">${F('Barreira','barreiras.'+j+'.n',{cls:'span2',rr:1})}${F('Tipo','barreiras.'+j+'.tp',{t:'sel',opt:['Física / engenharia','Administrativa','Supervisão','EPI','Emergência / resposta']})}${F('No acidente ela','barreiras.'+j+'.e',{t:'sel',opt:['Falhou','Não existia','Foi contornada','Funcionou'],rr:1})}${F('Por quê? (evidência)','barreiras.'+j+'.o',{cls:'span3'})}</div></div>`).join('')||'<div class="empty">Nenhuma barreira analisada.</div>'}</div>
- ${B.length?`<div class="card"><h3 style="margin-top:0">Modelo do queijo suíço</h3><p class="hint">O perigo passa pelos furos das barreiras que falharam ou não existiam até chegar ao acidente.</p><div class="diagram">${queijo(cur)}</div></div>`:''}`}
-function aIsh(ts){const I=cur.ishi;const efAuto=efeitoAuto(cur);
+function aBar(ts){const B=cur.barreiras,pr=isProc(cur);const sug=[...new Set([...ts.flatMap(t=>t.b),...(pr?CAMADAS.map(c=>c[0]):[])])].filter(s=>!B.find(b=>low(b.n)===low(s))).slice(0,pr?16:10);const cm=s=>CAMADAS.find(c=>c[0]===s)||[];
+ return`<div class="card"><div class="row"><h3 style="margin:0">Análise de barreiras</h3><span class="sp"></span><button class="ib sm" data-a="addBar">${IC.plus}Barreira</button></div><p class="hint" style="margin-top:6px">Barreira é tudo o que deveria impedir o acidente: proteção, bloqueio, procedimento, permissão, supervisão, EPI. Para cada uma, diga se funcionou, falhou ou não existia.${pr?' Em processo, separe as camadas de <b>prevenção</b> (evitam a perda de contenção) das de <b>mitigação</b> (reduzem o dano depois dela).':''}</p>
+ ${sug.length?`<div class="sug" style="margin-bottom:10px">${pr?'Camadas de proteção esperadas':'Barreiras esperadas para este tipo de atividade'}: <div class="chips" style="margin-top:5px">${sug.map(s=>`<span class="chip add" data-addbar="${esc(s)}" data-lado="${cm(s)[1]||''}" data-tp="${cm(s)[2]||''}">${esc(s)}</span>`).join('')}</div></div>`:''}
+ ${B.map((b,j)=>`<div class="list-item"><button class="ib sm ghost danger x" data-del="barreiras.${j}">${IC.x}</button><div class="grid g4">${F('Barreira','barreiras.'+j+'.n',{cls:pr?'':'span2',rr:1})}${pr?F('Lado','barreiras.'+j+'.lado',{t:'sel',opt:['','Prevenção','Mitigação'],rr:1}):''}${F('Tipo','barreiras.'+j+'.tp',{t:'sel',opt:['Física / engenharia','Administrativa','Supervisão','EPI','Emergência / resposta']})}${F('No acidente ela','barreiras.'+j+'.e',{t:'sel',opt:['Falhou','Não existia','Foi contornada','Funcionou'],rr:1})}${F('Por quê? (evidência)','barreiras.'+j+'.o',{cls:'span3'})}</div></div>`).join('')||'<div class="empty">Nenhuma barreira analisada.</div>'}</div>
+ ${B.length?`<div class="card"><h3 style="margin-top:0">Modelo do queijo suíço</h3><p class="hint">O perigo passa pelos furos das barreiras que falharam ou não existiam até chegar ao ${pr?'evento. Aqui entram só as camadas de prevenção; as de mitigação aparecem no bow-tie.':'acidente.'}</p><div class="diagram">${queijo(cur)}</div></div>`:''}`}
+function aIsh(ts){const I=cur.ishi;const efAuto=efeitoAuto(cur);const CC=cats(cur),GG=genericas(cur),mp=CC===CATS_PROC;const outro=(mp?CATS:CATS_PROC).reduce((s,c)=>s+I.c[c.k].length,0);
  let h=`<div class="card"><h3 style="margin-top:0">Efeito (cabeça do peixe)</h3>${inp('ishi.efeito',{ph:efAuto||'Ex.: Prensamento da mão direita na esteira transportadora'})}<p class="calc">${I.efeito?'':'Se ficar em branco, uso: '+esc(efAuto||'o tipo de acidente')}</p></div>
- <div class="card"><h3 style="margin-top:0">Causas por categoria (6M)</h3><p class="hint">Marque cada causa como hipótese ou confirmada (com evidência). Toque em <b>Raiz</b> nas causas raiz e em <b>5P</b> para aprofundar com os 5 porquês.</p><div class="ishi-in">`;
- for(const c of CATS){const L=I.c[c.k];const ja=L.map(z=>low(z.t));
-  let sg=[...new Set([...ts.slice(0,3).flatMap(t=>t.c[c.k]||[]),...GENERICAS[c.k]])].filter(s=>!ja.includes(low(s)));sg=sg.slice(0,5);
+ <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Causas por categoria (${mp?'segurança de processo':'6M'})</h3><span class="sp"></span>${isProc(cur)||mp?`<button class="ib sm${mp?'':' pri'}" data-a="modelo" data-v="6M">6M</button><button class="ib sm${mp?' pri':''}" data-a="modelo" data-v="proc">Processo</button>`:''}</div>${outro?`<p class="calc" style="margin:0 0 6px">${plural(outro,'causa está salva','causas estão salvas')} no outro modelo de categorias e ${outro===1?'volta':'voltam'} se você trocar de novo.</p>`:''}<p class="hint">Marque cada causa como hipótese ou confirmada (com evidência). Toque em <b>Raiz</b> nas causas raiz e em <b>5P</b> para aprofundar com os 5 porquês.</p><div class="ishi-in">`;
+ for(const c of CC){const L=I.c[c.k];const ja=L.map(z=>low(z.t));
+  let sg=[...new Set([...ts.slice(0,3).flatMap(t=>(mp?t.cp:t.c)?.[c.k]||[]),...GG[c.k]])].filter(s=>!ja.includes(low(s)));sg=sg.slice(0,5);
   h+=`<div class="cat"><div class="ct">${c.n}</div><div class="cd">${c.d}</div>
   ${L.map((z,j)=>{const bl=blameHit(z.t);return`<div class="cz${z.raiz?' raiz':''}${z.st==='Descartada'?' desc':''}"><input data-p="ishi.c.${c.k}.${j}.t" value="${esc(z.t)}" style="grid-column:1/-1;padding:5px 7px;font-size:13px"><select data-p="ishi.c.${c.k}.${j}.st" data-rr="1">${['Hipótese','Confirmada','Descartada'].map(s=>`<option${z.st===s?' selected':''}>${s}</option>`).join('')}</select><div class="tools" style="grid-column:1/-1"><button data-raiz="${c.k}.${j}" class="${z.raiz?'on':''}">Raiz</button><button data-5p="${c.k}.${j}">5P</button><span class="sp" style="flex:1"></span><button data-del="ishi.c.${c.k}.${j}">✕</button></div>${bl?`<div class="calc" style="grid-column:1/-1;color:var(--wa)">Causa centrada na pessoa (“${esc(bl)}”). Pergunte o que no trabalho levou a isso.</div>`:''}</div>`}).join('')}
   <div class="addc"><input placeholder="Nova causa…" data-newc="${c.k}"><button class="ib sm" data-addc="${c.k}">${IC.plus}</button></div>
@@ -606,7 +706,7 @@ function aWhy(){const P=cur.porques;const ini=todasCausas(cur).filter(z=>z.st!==
  if(!P.length)h+=`<div class="empty">Nenhuma cadeia ainda. Crie uma aqui ou use o botão 5P numa causa do Ishikawa.</div>`;
  P.forEach((p,j)=>{const filled=p.p.filter(x=>x&&x.trim());const last=filled[filled.length-1]||'';const bl=filled.map(blameHit).find(Boolean);
   h+=`<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Cadeia ${j+1}</h3><span class="sp"></span><button class="ib sm danger" data-del="porques.${j}">${IC.trash}</button></div>
-  <div class="grid g3" style="margin-bottom:10px"><label class="f span2">Ponto de partida (problema ou causa)<input data-p="porques.${j}.ini" value="${esc(p.ini)}" list="causasL"></label><label class="f">Categoria da causa raiz<select data-p="porques.${j}.cat">${selOpts(CATS.map(c=>c.n),p.cat,'Selecione')}</select></label></div>
+  <div class="grid g3" style="margin-bottom:10px"><label class="f span2">Ponto de partida (problema ou causa)<input data-p="porques.${j}.ini" value="${esc(p.ini)}" list="causasL"></label><label class="f">Categoria da causa raiz<select data-p="porques.${j}.cat">${selOpts(cats(cur).map(c=>c.n),p.cat,'Selecione')}</select></label></div>
   <div class="why">${p.p.map((x,k)=>`<div class="st"><span class="lb">${k+1}º Por quê?</span><input data-p="porques.${j}.p.${k}" value="${esc(x)}" placeholder="Porque…">${k===p.p.length-1&&k>1?`<button class="ib sm ghost" data-delp="${j}.${k}">${IC.x}</button>`:'<span></span>'}</div>`).join('')}</div>
   <div class="row" style="margin-top:10px">${p.p.length<8?`<button class="ib sm" data-addp="${j}">${IC.plus}Mais um porquê</button>`:''}<label class="row" style="gap:6px;font-size:13px"><input type="checkbox" data-p="porques.${j}.raiz" data-rr="1"${p.raiz?' checked':''}>A última resposta é causa raiz</label></div>
   ${filled.length?`<div class="chain" style="margin-top:12px"><span class="bx">${esc(p.ini||'Problema')}</span>${filled.map((x,k)=>`<span class="ar">→</span><span class="bx${k===filled.length-1&&p.raiz?' r':''}">${esc(x)}</span>`).join('')}</div>`:''}
@@ -618,14 +718,15 @@ function aCon(){const R=causasRaiz(cur);const contribAuto=todasCausas(cur).filte
  <div class="card"><h3 style="margin-top:0">Fatores contribuintes</h3>${inp('concl.contrib',{t:'area',h:90,ph:'Fatores que não causaram sozinhos, mas facilitaram o acidente'})}${contribAuto.length&&!cur.concl.contrib?`<button class="ib sm" style="margin-top:8px" data-a="fillContrib">${IC.spark}Usar as ${contribAuto.length} causas confirmadas que não são raiz</button>`:''}</div>
  <div class="card"><div class="row"><h3 style="margin:0">Conclusão da investigação</h3><span class="sp"></span><button class="ib sm" data-a="gerarResumo">${IC.spark}Gerar texto com os dados preenchidos</button></div><p class="hint" style="margin-top:6px">O texto gerado é um rascunho. Revise antes de assinar.</p>${inp('concl.resumo',{t:'area',h:170})}</div>
  <div class="card"><h3 style="margin-top:0">Lições aprendidas e divulgação</h3>${inp('concl.licoes',{t:'area',h:90,ph:'O que outras áreas devem saber. Onde mais esse risco existe na empresa?'})}</div>`}
-function efeitoAuto(i){const p=i.vit.lesao.partes.map(x=>low(PARTES[x]||x));const n=i.vit.lesao.nat[0];let s=n&&n!=='Sem lesão aparente'?n:'';if(p.length)s+=(s?' em ':'Lesão em ')+p.slice(0,2).join(' e ');if(i.ident.equip)s+=(s?' — ':'')+i.ident.equip;return s||i.ident.tipoNbr||''}
+function efeitoAuto(i){if(isProc(i)&&!comLesao(i)){const e=evTxt(i);if(e)return e+(i.proc.tag||i.proc.equip?' em '+(i.proc.tag||i.proc.equip):'')}const p=i.vit.lesao.partes.map(x=>low(PARTES[x]||x));const n=i.vit.lesao.nat[0];let s=n&&n!=='Sem lesão aparente'?n:'';if(p.length)s+=(s?' em ':'Lesão em ')+p.slice(0,2).join(' e ');if(i.ident.equip)s+=(s?' — ':'')+i.ident.equip;return s||i.ident.tipoNbr||''}
 function gerarResumo(i){const I=i.ident,V=i.vit;const R=causasRaiz(i);const A=i.acoes;const B=i.barreiras.filter(b=>b.e&&b.e!=='Funcionou');
  const cats=[...new Set(R.map(r=>r.cat))];
  let t=`Em ${fd(I.data)||'[data]'}${I.hora?', por volta das '+I.hora:''}, no setor ${I.setor||'[setor]'}${I.local?' ('+I.local+')':''}${I.empresa?' da empresa '+I.empresa:''}, `;
  if(comLesao(i))t+=`${V.nome||'o trabalhador'}${V.funcao?', '+low(V.funcao):''}, `;
- t+=`durante a atividade de ${low(I.atividade)||'[atividade]'}${I.equip?' com '+I.equip:''}, ocorreu ${low(I.tipoNbr||I.tipo)}`;
+ const P=i.proc,pr=isProc(i);t+=`durante a atividade de ${low(I.atividade)||'[atividade]'}${I.equip?' com '+I.equip:''}, ocorreu ${pr&&P.eventos.length?P.eventos.map(e=>low(evCurto(e))).join(' e ')+(substNome(i)?' de '+low(substNome(i).replace(/ \(.*\)$/,'')):''):low(I.tipoNbr||I.tipo)}`;
  if(comLesao(i)&&V.lesao.nat.length)t+=`, resultando em ${V.lesao.nat.map(low).join(', ')}${V.lesao.partes.length?' em '+V.lesao.partes.map(p=>low(PARTES[p])).join(', '):''}`;
- t+='.';if(+V.afast.dias)t+=` O trabalhador ficou afastado por ${V.afast.dias} dias.`;
+ if(pr&&num(P.qtd))t+=`, com liberação estimada de ${nfmt(num(P.qtd),1)} kg${num(P.dur)?' em '+nfmt(num(P.dur))+' minutos':''}`;
+ t+='.';if(pr){const T=tierFinal(i);if(T.t)t+=` Pela classificação de segurança de processo (CCPS / API RP 754), o evento é Tier ${T.t}: ${low(T.mot[0]||'')}.`}if(+V.afast.dias)t+=` O trabalhador ficou afastado por ${V.afast.dias} dias.`;
  if(I.sev&&I.prob)t+=` A gravidade potencial do evento foi classificada como ${low(riscoNome(I.sev,I.prob))}.`;
  if(B.length)t+=`\n\nA análise de barreiras mostrou que ${plural(B.length,'barreira não funcionou','barreiras não funcionaram')}: ${B.map(b=>low(b.n)+' ('+low(b.e)+')').join('; ')}.`;
  if(R.length)t+=`\n\nForam identificadas ${plural(R.length,'causa raiz','causas raiz')}${cats.length?', nas categorias '+cats.join(', '):''}: ${R.map(r=>r.txt).join('; ')}.`;
@@ -675,7 +776,7 @@ function revisao(i){const C=[],A=[];const ck=(ok,peso,msg,aba)=>C.push({ok:!!ok,
  ck(i.docs.filter(d=>d.s).length>=3,1,'Pelo menos 3 documentos verificados','evi');
  const dx=i.docs.filter(d=>d.s==='Não existe');if(dx.length)al('wa',`Documento inexistente: ${dx.map(d=>d.n).join(', ')}. Isso costuma ser causa raiz (categoria Método).`,'ana');
  ck(i.barreiras.length>=2,2,'Pelo menos 2 barreiras analisadas','ana');
- const cs=todasCausas(i).filter(z=>z.st!=='Descartada');const cc=CATS.filter(c=>i.ishi.c[c.k].some(z=>z.st!=='Descartada')).length;
+ const cs=todasCausas(i).filter(z=>z.st!=='Descartada');const cc=cats(i).filter(c=>i.ishi.c[c.k].some(z=>z.st!=='Descartada')).length;
  ck(cc>=4&&cs.length>=6,2,'Ishikawa com causas em pelo menos 4 das 6 categorias','ana');
  const R=causasRaiz(i);ck(R.length,3,'Causa raiz identificada','ana');
  ck(i.porques.some(p=>p.p.filter(x=>x&&x.trim()).length>=3),2,'5 porquês com pelo menos 3 níveis','ana');
@@ -696,16 +797,30 @@ function revisao(i){const C=[],A=[];const ck=(ok,peso,msg,aba)=>C.push({ok:!!ok,
  const sh=Ac.filter(a=>!a.h);if(sh.length)al('bl',`${plural(sh.length,'ação sem tipo de controle definido','ações sem tipo de controle definido')}.`,'aca');
  const pe=Ac.filter(a=>a.st==='Concluída'&&(!a.ef||a.ef==='Pendente'));if(pe.length)al('bl',`${plural(pe.length,'ação concluída aguarda','ações concluídas aguardam')} verificação de eficácia.`,'aca');
  if(Ac.some(a=>a.ef==='Não eficaz'))al('bad','Ação verificada como não eficaz. Revise a causa raiz ou defina nova ação.','aca');
+ if(isProc(i)){const P=i.proc;
+  ck(P.equip||P.sistema,2,'Equipamento ou sistema de processo identificado','pro');
+  ck(P.eventos.length&&P.lopc,2,'Evento e perda de contenção informados','pro');
+  if(P.lopc==='Sim')ck(substNome(i)&&num(P.qtd)>0,2,'Substância e quantidade liberada estimadas','pro');
+  ck(P.emp&&P.com&&P.ambI&&P.pae,2,'Consequências para pessoas, comunidade, ambiente e emergência avaliadas','pro');
+  ck(P.moc,1,'Gestão de mudanças verificada','pro');
+  const CM=comunicacoes(i),pend=CM.filter(c=>(P.comSt[c.k]||'Pendente')==='Pendente');if(CM.length)ck(!pend.length,2,'Comunicações legais do evento registradas','pro');
+  pend.forEach(c=>al(c.prazo&&c.prazo<hoje()?'bad':'wa',`${c.n}${c.prazo?': prazo '+fd(c.prazo)+' (2º dia útil após a ocorrência)':': comunicação pendente'}.`,'pro'));
+  if(P.lopc==='Sim'&&!P.trc)al('bl','Escolha a categoria de quantidade (TRC) da substância para classificar o Tier pela quantidade liberada.','pro');
+  ck(i.barreiras.filter(b=>b.n).length>=3,2,'Pelo menos 3 camadas de proteção analisadas','ana');
+  ck(i.bow.ameacas.some(a=>a.t)&&i.bow.conseq.some(a=>a.t),2,'Bow-tie com ameaças e consequências','ana');
+  if(P.moc==='Sim, sem gestão de mudanças'&&!i.ishi.c.moc.some(z=>z.st!=='Descartada'))al('wa','Houve mudança sem gestão de mudanças, mas nenhuma causa foi registrada nessa categoria do Ishikawa.','ana');
+  const fe=i.barreiras.filter(b=>b.n&&b.tp==='Física / engenharia'&&b.e!=='Funcionou');if(fe.length&&!i.acoes.some(a=>['Eliminação','Substituição','Engenharia'].includes(a.h)))al('wa',`Camada de engenharia que falhou ou não existia sem ação de engenharia no plano: ${fe.map(b=>b.n).join('; ')}.`,'aca');
+  const T=tierFinal(i);if(T.t===1)al('bl','Evento Tier 1 de segurança de processo. Faça a análise com equipe multidisciplinar (operação, manutenção, processo) e divulgue as lições para instalações parecidas.','ana')}
  ck(i.concl.resumo.length>=150,1,'Conclusão escrita','ana');ck(i.concl.licoes,1,'Lições aprendidas registradas','ana');
  const tot=C.reduce((s,c)=>s+c.peso,0),ok=C.filter(c=>c.ok).reduce((s,c)=>s+c.peso,0);
- const abaOk={};for(const [k] of TABS){const L=C.filter(c=>c.aba===k);abaOk[k]=L.length?L.every(c=>c.ok):false}abaOk.rel=Math.round(ok/tot*100)>=90;
+ const abaOk={};for(const [k] of tabs(i)){const L=C.filter(c=>c.aba===k);abaOk[k]=L.length?L.every(c=>c.ok):false}abaOk.rel=Math.round(ok/tot*100)>=90;
  return{score:Math.round(ok/tot*100),checks:C,alerts:A,abaOk}}
 function tRel(){const r=revisao(cur);const s=r.score,col=s>=85?'#34D399':s>=60?'#FBBF24':'#F87171';const c=2*Math.PI*48;
- const nm=Object.fromEntries(TABS);
+ const nm=Object.fromEntries(tabs(cur));
  let h=`<div class="fase"><b>Etapa 7 · Revisão e relatório.</b> O sistema confere a investigação como um auditor faria: o que falta, o que contradiz a NR-1 e o que deixa o plano fraco. Depois gere o relatório em PDF.</div>
  <div class="card"><div class="score"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#252B33" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*s/100} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Bebas Neue" font-size="36" fill="${col}">${s}%</text><text x="60" y="78" text-anchor="middle" font-family="Inter" font-size="10" fill="#9AA3AF">qualidade</text></svg>
  <div style="flex:1;min-width:240px"><h2 style="margin:0 0 6px">${s>=85?'Investigação consistente':s>=60?'Quase lá':'Investigação incompleta'}</h2><p class="hint" style="margin:0 0 12px">${r.checks.filter(c=>c.ok).length} de ${r.checks.length} pontos atendidos · ${plural(r.alerts.length,'alerta','alertas')}</p>
- <div class="row"><button class="ib pri" data-a="pdf">${IC.pdf}Gerar relatório PDF</button><button class="ib" data-a="pngIshi">${IC.img}Ishikawa em PNG</button><button class="ib" data-a="bkp1">${IC.dl}Backup desta investigação</button><button class="ib" data-a="dup">${IC.dup}Duplicar</button><button class="ib danger" data-a="del">${IC.trash}Excluir</button></div></div></div></div>`;
+ <div class="row"><button class="ib pri" data-a="pdf">${IC.pdf}Gerar relatório PDF</button><button class="ib" data-a="pngIshi">${IC.img}Ishikawa em PNG</button>${isProc(cur)?`<button class="ib" data-a="pngBow">${IC.img}Bow-tie em PNG</button>`:''}<button class="ib" data-a="bkp1">${IC.dl}Backup desta investigação</button><button class="ib" data-a="dup">${IC.dup}Duplicar</button><button class="ib danger" data-a="del">${IC.trash}Excluir</button></div></div></div></div>`;
  if(r.alerts.length)h+=`<div class="card"><h3 style="margin-top:0">Alertas</h3>${r.alerts.map(a=>`<div class="alert a-${a.lv}">${IC[a.lv==='bad'?'bad':a.lv==='wa'?'warn':'info']}<div>${esc(a.msg)}</div><button class="ib sm go" data-go="${a.aba}">Ver</button></div>`).join('')}</div>`;
  h+=`<div class="card"><h3 style="margin-top:0">Pontos verificados</h3>${r.checks.map(c=>`<div class="chk ${c.ok?'ok':'no'}"><span class="i">${c.ok?'✓':'✕'}</span><span>${esc(c.msg)}</span><a href="#" class="calc" data-go="${c.aba}">${nm[c.aba]}</a></div>`).join('')}</div>`;
  return h}
@@ -718,8 +833,8 @@ const ex=s=>esc(s);
 function ishiSVG(i,o={}){
  const W=1200,LH=17,FN='500 13px Inter',FB='700 13px Inter',x0=40,headW=230,headX=W-30-headW,S=(headX-x0-10)/3,k=.42,TW=S-80,labelH=36,titleH=78;
  const ver=i.ishi.verDesc;
- const P={};for(const c of CATS){const its=i.ishi.c[c.k].filter(z=>z.t&&(ver||z.st!=='Descartada')).map(z=>{const f=z.raiz?FB:FN;const L=wrap(z.t,TW,f);return{z,L,f,w:Math.max(...L.map(l=>tw(l,f)))}});P[c.k]={its,h:its.length?its.reduce((s,x)=>s+x.L.length*LH+14,0):30}}
- const tops=CATS.filter(c=>c.top),bots=CATS.filter(c=>!c.top);
+ const CC=cats(i),mp=CC===CATS_PROC;const P={};for(const c of CC){const its=i.ishi.c[c.k].filter(z=>z.t&&(ver||z.st!=='Descartada')).map(z=>{const f=z.raiz?FB:FN;const L=wrap(z.t,TW,f);return{z,L,f,w:Math.max(...L.map(l=>tw(l,f)))}});P[c.k]={its,h:its.length?its.reduce((s,x)=>s+x.L.length*LH+14,0):30}}
+ const tops=CC.filter(c=>c.top),bots=CC.filter(c=>!c.top);
  const Ht=Math.max(90,...tops.map(c=>P[c.k].h))+labelH+26,Hb=Math.max(90,...bots.map(c=>P[c.k].h))+labelH+26;
  const ySp=titleH+Ht,H=ySp+Hb+62;
  const ef=i.ishi.efeito||efeitoAuto(i)||'Acidente investigado';const eL=wrap(ef,headW-28,'700 15px Inter');const headH=Math.max(84,eL.length*19+44);
@@ -747,14 +862,14 @@ function ishiSVG(i,o={}){
  s+=`<line x1="30" y1="${ly}" x2="58" y2="${ly}" stroke="#6b7280" stroke-width="1.6"/><text x="64" y="${ly+4}" font-size="12" fill="#444">Causa confirmada</text>`;
  s+=`<line x1="190" y1="${ly}" x2="218" y2="${ly}" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/><text x="224" y="${ly+4}" font-size="12" fill="#444" font-style="italic">Hipótese em verificação</text>`;
  s+=`<circle cx="398" cy="${ly}" r="8" fill="#F59E0B"/><text x="398" y="${ly+3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#14171B">R</text><text x="412" y="${ly+4}" font-size="12" fill="#B45309" font-weight="700">Causa raiz</text>`;
- s+=`<text x="${W-30}" y="${ly+4}" text-anchor="end" font-size="11" fill="#888">SafeSeg · Investigação de acidentes · método 6M</text></svg>`;
+ s+=`<text x="${W-30}" y="${ly+4}" text-anchor="end" font-size="11" fill="#888">SafeSeg · Investigação de acidentes · ${mp?'categorias de segurança de processo':'método 6M'}</text></svg>`;
  return{svg:s,w:W,h:H}}
 async function desenhaIshi(){const d=$('ishiDiag');if(!d)return;try{await document.fonts.ready}catch(e){}d.innerHTML=ishiSVG(cur).svg}
 async function svgPng(svg,w,h,sc=2){const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);const im=new Image();await new Promise((ok,er)=>{im.onload=ok;im.onerror=()=>er(new Error('falha ao gerar a imagem'));im.src=url});
  const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/png'))}
 async function ishiBlob(){await document.fonts.ready;const r=ishiSVG(cur,{fonts:1});return svgPng(r.svg,r.w,r.h,2)}
 function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function queijo(i){const B=i.barreiras.filter(b=>b.n);const n=B.length;if(!n)return'';const W=920,H=300,mid=128,L=110,Rt=W-120,sp=(Rt-L)/n;
+function queijo(i){const pr=isProc(i);const B=i.barreiras.filter(b=>b.n&&(!pr||b.lado!=='Mitigação'));const n=B.length;if(!n)return'';const W=920,H=300,mid=128,L=110,Rt=W-120,sp=(Rt-L)/n;
  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Inter, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DC2626"/></marker></defs>`;
  s+=`<rect x="12" y="${mid-22}" width="78" height="44" rx="8" fill="#14171B"/><text x="51" y="${mid+5}" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="18" fill="#F59E0B">PERIGO</text>`;
  let stop=-1;B.forEach((b,j)=>{if(stop<0&&b.e==='Funcionou')stop=j});
@@ -765,7 +880,7 @@ function queijo(i){const B=i.barreiras.filter(b=>b.n);const n=B.length;if(!n)ret
   const Lb=wrap(b.n,sp-14,'600 11.5px Inter').slice(0,4);Lb.forEach((l,k)=>s+=`<text x="${x}" y="${mid+96+k*14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">${ex(l)}</text>`);
   s+=`<text x="${x}" y="${mid+100+Lb.length*14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${st}">${ex((b.e||'não avaliada').toUpperCase())}</text>`});
  if(stop>=0){const x=L+sp*stop+sp/2-20;s+=`<line x1="92" y1="${mid}" x2="${x}" y2="${mid}" stroke="#DC2626" stroke-width="3" marker-end="url(#ah)"/><text x="${x+34}" y="${mid-96}" text-anchor="middle" font-size="12" font-weight="700" fill="#16A34A">perigo contido</text>`}
- else s+=`<line x1="92" y1="${mid}" x2="${Rt+4}" y2="${mid}" stroke="#DC2626" stroke-width="3" marker-end="url(#ah)"/><rect x="${Rt+10}" y="${mid-22}" width="96" height="44" rx="8" fill="#DC2626"/><text x="${Rt+58}" y="${mid+6}" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="19" fill="#fff">ACIDENTE</text>`;
+ else s+=`<line x1="92" y1="${mid}" x2="${Rt+4}" y2="${mid}" stroke="#DC2626" stroke-width="3" marker-end="url(#ah)"/><rect x="${Rt+10}" y="${mid-22}" width="96" height="44" rx="8" fill="#DC2626"/><text x="${Rt+58}" y="${mid+6}" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="19" fill="#fff">${pr?'EVENTO':'ACIDENTE'}</text>`;
  return s+'</svg>'}
 
 /* ===== Relatório ===== */
@@ -774,12 +889,13 @@ function relatorio(i){const I=i.ident,V=i.vit,les=comLesao(i);const R=causasRaiz
  const nd='<p class="note">Não informado.</p>';let n=0;const sec=t=>`<h2>${++n}. ${t}</h2>`;
  let h=`<div class="pg capa"><div class="faixa"></div><img src="${LOGO_LIGHT}" alt=""><div style="font:600 11pt Inter;color:#B45309;letter-spacing:1px;text-transform:uppercase">Relatório de</div><h1>Investigação e análise de acidente</h1><div class="cod" style="margin-top:8px">${esc(i.codigo)} · ${esc(I.tipo)}</div>
  <p style="font-size:12pt;margin:14px 0 0">${esc(I.empresa||'')}${I.unidade?' · '+esc(I.unidade):''}${I.setor?'<br>Setor: '+esc(I.setor):''}</p>
- <div class="box">${kv([['Data da ocorrência',fd(I.data)+(I.hora?' às '+I.hora:'')],['Situação da investigação',i.status],['Início da investigação',fd(I.dataInicio)],['Coordenação',(i.comissao[0]||{}).nome],['Base legal','NR-1, item 1.5.5.5 · NBR 14280 (classificação e taxas)']])}<p class="note" style="margin-top:8px">Documento gerado em ${new Date().toLocaleDateString('pt-BR')} pelo sistema de investigação de acidentes SafeSeg. Esta investigação busca falhas do sistema de gestão para evitar a repetição, não culpados.</p></div></div>`;
+ <div class="box">${kv([['Data da ocorrência',fd(I.data)+(I.hora?' às '+I.hora:'')],['Situação da investigação',i.status],['Início da investigação',fd(I.dataInicio)],['Coordenação',(i.comissao[0]||{}).nome],['Base legal','NR-1, item 1.5.5.5 · NBR 14280 (classificação e taxas)'+(isProc(i)?' · CCPS / API RP 754 (segurança de processo)'+(i.proc.nr13==='Sim'?' · NR-13':'')+(comunicacoes(i).some(c=>c.k==='nr20')?' · NR-20':''):'')]])}<p class="note" style="margin-top:8px">Documento gerado em ${new Date().toLocaleDateString('pt-BR')} pelo sistema de investigação de acidentes SafeSeg. Esta investigação busca falhas do sistema de gestão para evitar a repetição, não culpados.</p></div></div>`;
  if(i.concl.resumo)h+=`<h2>Resumo</h2><div class="resumo txt">${esc(i.concl.resumo)}</div>`;
  h+=sec('Identificação da ocorrência')+kv([['Empresa',I.empresa],['CNPJ',I.cnpj],['Unidade',I.unidade],['Setor',I.setor],['Local exato',I.local],['Data e hora',fd(I.data)+(I.hora?' às '+I.hora:'')],['Tipo de ocorrência',I.tipo],['Tipo de acidente (NBR 14280)',I.tipoNbr],['Gravidade real',I.grav],['Gravidade potencial',I.sev&&I.prob?`${riscoNome(I.sev,I.prob)} (severidade ${SEV[I.sev-1].toLowerCase()} × probabilidade ${PROB[I.prob-1].toLowerCase()})`:''],['Atividade no momento',I.atividade],['A atividade era',I.rotina],['Máquina ou equipamento',I.equip],['CAT',precisaCAT(i)?(I.cat.emitida||'não informada')+(I.cat.numero?' · nº '+I.cat.numero:'')+(I.cat.data?' · '+fd(I.cat.data):''):'Não se aplica']]);
  h+=`<h3>Comissão de investigação</h3><table><thead><tr><th>Nome</th><th>Cargo / registro</th><th>Papel</th></tr></thead>${i.comissao.filter(c=>c.nome).map(c=>`<tr><td>${esc(c.nome)}</td><td>${esc(c.funcao)}</td><td>${esc(c.papel)}</td></tr>`).join('')}</table>`;
+ h+=relProc(i,kv,sec);
  const d=I.data||hoje();
- h+=sec(les?'Acidentado e histórico':'Trabalhador envolvido e histórico')+kv([['Nome',V.nome],['Função',V.funcao],['Matrícula',V.matricula],['Vínculo',V.vinculo+(V.terceira?' · '+V.terceira:'')],['Idade na data',V.nasc?Math.floor(dias(V.nasc,d)/365.25)+' anos':''],['Tempo de empresa',V.admissao?tempoStr(dias(V.admissao,d)):''],['Tempo na função',V.dataFuncao?tempoStr(dias(V.dataFuncao,d)):''],['Horas trabalhadas no dia',horasTrab(i)!=null?horasTrab(i).toFixed(1).replace('.',',')+' h (início '+V.inicioJornada+')':''],['Turno',V.turno],['ASO',V.aso.data?fd(V.aso.data)+' · '+V.aso.res:''],['Acidentes anteriores',V.antecedentes]]);
+ if(les||V.nome)h+=sec(les?'Acidentado e histórico':'Trabalhador envolvido e histórico')+kv([['Nome',V.nome],['Função',V.funcao],['Matrícula',V.matricula],['Vínculo',V.vinculo+(V.terceira?' · '+V.terceira:'')],['Idade na data',V.nasc?Math.floor(dias(V.nasc,d)/365.25)+' anos':''],['Tempo de empresa',V.admissao?tempoStr(dias(V.admissao,d)):''],['Tempo na função',V.dataFuncao?tempoStr(dias(V.dataFuncao,d)):''],['Horas trabalhadas no dia',horasTrab(i)!=null?horasTrab(i).toFixed(1).replace('.',',')+' h (início '+V.inicioJornada+')':''],['Turno',V.turno],['ASO',V.aso.data?fd(V.aso.data)+' · '+V.aso.res:''],['Acidentes anteriores',V.antecedentes]]);
  if(V.trein.length)h+=`<h3>Treinamentos</h3><table><thead><tr><th>Treinamento</th><th>Realizado</th><th>Validade</th><th>Na data do acidente</th></tr></thead>${V.trein.map(t=>`<tr><td>${esc(t.n)}</td><td>${fd(t.dt)}</td><td>${fd(t.val)}</td><td>${!t.val?'—':t.val<d?'<b style="color:#B91C1C">Vencido</b>':'Válido'}</td></tr>`).join('')}</table>`;
  if(V.epis.length)h+=`<h3>EPIs</h3><table><thead><tr><th>EPI</th><th>CA</th><th>Entregue (ficha)</th><th>Em uso no momento</th></tr></thead>${V.epis.map(e=>`<tr><td>${esc(e.n)}</td><td>${esc(e.ca)}</td><td>${esc(e.ent)}</td><td>${esc(e.uso)}</td></tr>`).join('')}</table>`;
  if(les)h+=`<h3>Lesão</h3>`+kv([['Natureza',V.lesao.nat.join(', ')],['Partes do corpo',V.lesao.partes.map(p=>PARTES[p]).join(', ')],['Agente causador',V.lesao.agente],['Descrição',V.lesao.desc],['Atendimento',V.lesao.atend],['Dias perdidos',V.afast.dias],['Dias debitados',V.afast.debitados],['Retorno',fd(V.afast.retorno)]]);
@@ -790,7 +906,8 @@ function relatorio(i){const I=i.ident,V=i.vit,les=comLesao(i);const R=causasRaiz
  if(i.entrevistas.length)h+=`<h3>Entrevistas</h3>`+i.entrevistas.map(e=>`<div style="break-inside:avoid;margin-bottom:8px"><b>${esc(e.nome)}</b> · ${esc(e.funcao)} · ${esc(e.rel)}${e.dt?' · '+fd(e.dt):''}<div class="txt" style="border-left:3px solid #ddd;padding-left:8px;margin-top:3px">${esc(e.decl)}</div></div>`).join('');
  h+=sec('Evidências');if(i.fotos.length)h+=`<div class="fts">${i.fotos.map((f,j)=>`<figure><img src="${f.img}"><figcaption><b>Foto ${j+1}.</b> ${esc(f.leg||'')}</figcaption></figure>`).join('')}</div>`;else h+='<p class="note">Sem fotos anexadas.</p>';
  const dv=i.docs.filter(x=>x.s);if(dv.length)h+=`<h3>Documentos verificados</h3><table><thead><tr><th>Documento</th><th>Situação</th><th>Observação</th></tr></thead>${dv.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.s)}</td><td>${esc(x.o||'')}</td></tr>`).join('')}</table>`;
- h+=sec('Análise de barreiras');if(i.barreiras.length)h+=`<div class="svgw" style="break-inside:avoid">${queijo(i)}</div><table><thead><tr><th>Barreira</th><th>Tipo</th><th>No acidente</th><th>Evidência</th></tr></thead>${i.barreiras.map(b=>`<tr><td>${esc(b.n)}</td><td>${esc(b.tp)}</td><td>${esc(b.e)}</td><td>${esc(b.o)}</td></tr>`).join('')}</table>`;else h+=nd;
+ h+=sec('Análise de barreiras');if(i.barreiras.length)h+=`<div class="svgw" style="break-inside:avoid">${queijo(i)}</div><table><thead><tr><th>Barreira</th>${isProc(i)?'<th>Lado</th>':''}<th>Tipo</th><th>No acidente</th><th>Evidência</th></tr></thead>${i.barreiras.map(b=>`<tr><td>${esc(b.n)}</td>${isProc(i)?`<td>${esc(b.lado||'')}</td>`:''}<td>${esc(b.tp)}</td><td>${esc(b.e)}</td><td>${esc(b.o)}</td></tr>`).join('')}</table>`;else h+=nd;
+ if(isProc(i)&&(i.bow.ameacas.some(a=>a.t)||i.bow.conseq.some(a=>a.t)))h+=`<div class="land">${sec('Bow-tie do evento de processo')}<div class="svgw">${bowSVG(i).svg}</div></div>`;
  h+=`<div class="land">${sec('Diagrama de Ishikawa (causa e efeito)')}<div class="svgw">${ishiSVG(i).svg}</div></div>`;
  const cz=todasCausas(i).filter(z=>z.t);if(cz.length)h+=`<h3>Causas levantadas</h3><table><thead><tr><th style="width:18%">Categoria</th><th>Causa</th><th style="width:16%">Situação</th></tr></thead>${cz.map(z=>`<tr><td>${z.cat.n}</td><td>${z.raiz?'<b>'+esc(z.t)+'</b> <span class="hb" style="background:#D97706">RAIZ</span>':esc(z.t)}</td><td>${esc(z.st)}</td></tr>`).join('')}</table>`;
  const PQ=i.porques.filter(p=>p.p.some(x=>x&&x.trim()));if(PQ.length){h+=sec('Análise dos 5 porquês');PQ.forEach((p,j)=>{const f=p.p.filter(x=>x&&x.trim());h+=`<div class="chainr"><b>Cadeia ${j+1}</b>${p.cat?' · '+esc(p.cat):''}<br><span>${esc(p.ini||'Problema')}</span>${f.map((x,k)=>` → <span class="${k===f.length-1&&p.raiz?'r':''}">${k+1}. ${esc(x)}</span>`).join('')}</div>`})}
@@ -808,22 +925,201 @@ async function gerarPDF(){await salvar();const r=$('rep');r.innerHTML=relatorio(
 function reduz(file){return new Promise((ok,er)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1600;let w=im.width,h=im.height;if(w>M||h>M){const r=Math.min(M/w,M/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>er(new Error('imagem inválida'));im.src=fr.result};fr.onerror=()=>er(fr.error);fr.readAsDataURL(file)})}
 async function addFotos(fs){let n=0;for(const f of fs){if(!f.type.startsWith('image/'))continue;try{cur.fotos.push({id:uid(),img:await reduz(f),leg:''});n++}catch(e){toast('Não consegui ler '+f.name)}}if(n){dirty();rerender();toast(plural(n,'foto adicionada','fotos adicionadas'))}}
 
+/* ===== Segurança de processo: classificação, tela, bow-tie ===== */
+function isProc(i){return TIPOS_PROC.includes(i.ident.tipo)||i.ident.envProc==='Sim'}
+function cats(i){const m=i.ishi.modelo||(isProc(i)?'proc':'6M');return m==='proc'?CATS_PROC:CATS}
+function genericas(i){return cats(i)===CATS_PROC?GENERICAS_PROC:GENERICAS}
+function tabs(i){return isProc(i)?[TABS[0],['pro','Processo'],...TABS.slice(1)]:TABS}
+function num(v){let s=String(v??'').replace(/[^\d.,-]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?0:n}
+const nfmt=(n,d=0)=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+function substNome(i){const P=i.proc;return P.subst==='Outra'?P.substOutra:P.subst}
+function procFogo(i){return i.proc.eventos.some(e=>e==='Incêndio'||e==='Explosão')}
+function procEv(i){return i.proc.lopc==='Sim'||procFogo(i)}
+function tqLim(i){const T=TRC.find(t=>t.k===i.proc.trc);if(!T||!T.t2)return null;const k=i.proc.amb==='Ambiente fechado'?1:0;return{t1:T.t1?T.t1[k]:null,t2:T.t2[k],T}}
+function qtdHora(i){let q=num(i.proc.qtd);const d=num(i.proc.dur);if(q&&d>60)q=q*60/d;return q}
+function usdCot(){return num(CFG.usd)||5.5}
+function tierAuto(i){const P=i.proc,M=[];let t=0;const up=(n,m)=>{if(!t||n<t)t=n;M.push({n,m})};
+ if(!isProc(i))return{t:0,mot:[]};
+ const fogo=procFogo(i),ev=procEv(i),usd=usdCot(),cu=num(P.custo)/usd,q=qtdHora(i),L=tqLim(i);
+ if(ev){
+  if(['Afastamento','Internação hospitalar','Fatalidade'].includes(P.emp))up(1,(P.emp==='Fatalidade'?'Morte':P.emp==='Internação hospitalar'?'Internação':'Afastamento')+' de trabalhador próprio ou terceirizado');
+  else if(P.emp==='Lesão registrável (atendimento médico ou restrição)')up(2,'Lesão de trabalhador com atendimento médico ou restrição');
+  if(['Internação hospitalar','Fatalidade'].includes(P.terc))up(1,'Pessoa de fora da empresa internada ou morta');
+  if(P.com==='Abrigo no local ou evacuação oficial')up(1,'Evacuação ou abrigo da comunidade declarados oficialmente');
+  if(fogo&&cu>=100000)up(1,`Dano direto do incêndio ou explosão acima de US$ 100 mil (cerca de R$ ${nfmt(100000*usd)})`);
+  else if(fogo&&cu>=2500)up(2,`Dano direto do incêndio ou explosão acima de US$ 2.500 (cerca de R$ ${nfmt(2500*usd)})`);
+  if(L&&q){const lg=`${L.T.k}, ${low(P.amb||'ao ar livre')}`;if(L.t1&&q>=L.t1)up(1,`Liberação de ${nfmt(q,1)} kg em 1 hora, acima do limite Tier 1 de ${nfmt(L.t1,2)} kg (${lg})`);else if(q>=L.t2)up(2,`Liberação de ${nfmt(q,1)} kg em 1 hora, acima do limite Tier 2 de ${nfmt(L.t2,2)} kg (${lg})`)}}
+ if(!t){if(ev)up(3,'Perda de contenção abaixo dos limites do Tier 2');(P.sinais||[]).forEach(s=>up(3,s));if(!t&&TIPOS_PROC[1]===i.ident.tipo)up(3,'Incidente de processo sem perda grave')}
+ return{t,mot:M.filter(m=>m.n===t).map(m=>m.m)}}
+function tierFinal(i){const a=tierAuto(i);const m=i.proc.tierM;if(m&&m!=='Automático'){const t=m==='Não se enquadra'?0:+m.replace(/\D/g,'');return{t,mot:['Definido manualmente pela comissão'+(a.t!==t?` (cálculo automático: ${a.t?'Tier '+a.t:'não se enquadra'})`:'')],man:1}}return a}
+const TIERC={1:['#B91C1C','#FEE2E2'],2:['#C2410C','#FFEDD5'],3:['#B45309','#FEF3C7'],0:['#4B5563','#F3F4F6']};
+function tierNome(t){return t?'Tier '+t:'Não se enquadra'}
+function comunicacoes(i){if(!isProc(i))return[];const P=i.proc,I=i.ident,R=[],ev=procEv(i);
+ const d2=I.data?proxUtil(proxUtil(I.data)):'';const grave=['Internação hospitalar','Fatalidade'].includes(P.emp);
+ const S=SUBST.find(s=>s[0]===P.subst);const inf=S?!!S[3]:['TRC-5','TRC-6','TRC-7'].includes(P.trc);
+ const paeInt=['Acionado com medidas de intervenção e controle','Acionado com apoio externo (bombeiros, Defesa Civil)'].includes(P.pae);
+ if(ev&&P.nr13==='Sim'&&(grave||P.grande==='Sim'))R.push({k:'nr13',n:'NR-13: comunicar à unidade da Inspeção do Trabalho (MTE)',prazo:d2,det:'Vazamento, incêndio ou explosão em equipamento da NR-13 com morte, internação ou grande proporção. Até o 2º dia útil após a ocorrência, com o formulário, o relatório de inspeção mais recente do equipamento e cópia de cada CAT.'});
+ if(ev&&inf&&(grave||paeInt))R.push({k:'nr20',n:'NR-20: comunicar à unidade da Inspeção do Trabalho (MTE)',prazo:d2,det:'Vazamento, incêndio ou explosão com inflamáveis ou combustíveis que causou morte, internação por queimadura ou explosão, ou exigiu intervenção do plano de emergência. Até 2 dias úteis.'});
+ if(P.ambI==='Atingiu solo ou água fora da contenção'||(P.com&&P.com!=='Nenhum'))R.push({k:'amb',n:'Órgão ambiental estadual (no Paraná, IAT)',prazo:'',det:'Confira a forma e o prazo da comunicação na licença de operação e na legislação estadual.'});
+ if(P.pae==='Acionado com apoio externo (bombeiros, Defesa Civil)'||P.com==='Abrigo no local ou evacuação oficial')R.push({k:'def',n:'Registro do atendimento pelos bombeiros ou pela Defesa Civil',prazo:'',det:'Guarde o número da ocorrência e o relatório do atendimento.'});
+ return R}
+function evCurto(e){return({'Vazamento ou liberação':'Vazamento','Abertura de PSV ou disco de ruptura':'Abertura de PSV','Sobrepressão ou superaquecimento':'Sobrepressão'})[e]||e}
+function evTxt(i){const P=i.proc;const e=P.eventos[0];if(!e)return'';const s=substNome(i);return evCurto(e)+(s&&!/intertravamento/i.test(e)?' de '+s.replace(/ \(.*\)$/,'').toLowerCase().replace('amônia','amônia'):'')}
+function topAuto(i){const P=i.proc,s=(substNome(i)||'').replace(/ \(.*\)$/,'');const eq=P.tag||P.equip;if(P.lopc==='Sim')return`Perda de contenção${s?' de '+s.toLowerCase():''}${eq?' em '+eq:''}`;if(procFogo(i))return`${P.eventos.find(e=>e==='Incêndio'||e==='Explosão')}${eq?' em '+eq:''}`;return P.eventos[0]?evCurto(P.eventos[0])+(eq?' em '+eq:''):''}
+function perigoAuto(i){const P=i.proc,s=(substNome(i)||'').replace(/ \(.*\)$/,'');return s?`${s}${P.sistema?' no '+low(P.sistema):''}`:''}
+
+/* ----- Tela: Processo ----- */
+function tPro(){const P=cur.proc,T=tierFinal(cur),A=tierAuto(cur),L=tqLim(cur),q=qtdHora(cur),[c1,c2]=TIERC[T.t];const lib=P.lopc==='Sim'||P.eventos.includes('Vazamento ou liberação');
+ const sel=(lb,p,arr,o={})=>`<label class="f ${o.cls||''}">${lb}<select data-p="${p}" data-rr="1">${selOpts(arr,gp(cur,p),o.ph||'Selecione')}</select>${o.calc?`<span class="calc">${o.calc}</span>`:''}</label>`;
+ const chips=(arr,p)=>{const v=gp(cur,p)||[];return`<div class="chips" style="margin:6px 0 4px">${arr.map(x=>`<span class="chip${v.includes(x)?' on':''}" data-a="tgl" data-v="${p}" data-t="${esc(x)}">${esc(x)}</span>`).join('')}</div>`};
+ const cu=num(P.custo);
+ let h=`<div class="fase"><b>Etapa 2 · Processo.</b> Registre o que foi liberado, de onde, quanto e o que isso causou, mesmo sem vítima. O sistema classifica o evento pelos indicadores de segurança de processo do CCPS e da API RP 754 (Tier 1 a 3) e lista as comunicações legais.</div>
+ <div class="card" style="border-left:6px solid ${c1}"><div class="row" style="gap:14px;align-items:flex-start"><div style="background:${c2};color:${c1};border-radius:10px;padding:10px 16px;text-align:center;min-width:120px"><div style="font:400 34px var(--disp);line-height:1">${T.t?'TIER '+T.t:'—'}</div><div style="font:600 11px var(--body);text-transform:uppercase;letter-spacing:.5px">${T.t?'segurança de processo':'não se enquadra'}</div></div>
+ <div style="flex:1;min-width:220px"><h3 style="margin:0 0 6px">Classificação do evento</h3>${T.mot.length?`<ul style="margin:0;padding-left:18px;font-size:13px">${T.mot.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Preencha o evento, a substância, a quantidade e as consequências para classificar.</p>'}
+ <p class="calc" style="margin-top:8px">Tier 1 e Tier 2 são perdas de contenção com consequência; Tier 3 são desafios às camadas de proteção. Compare a taxa Tier 1 entre anos e unidades no painel inicial.</p></div>
+ ${sel('Classificação final','proc.tierM',['Automático','Tier 1','Tier 2','Tier 3','Não se enquadra'],{ph:'Automático'})}</div></div>
+ <div class="card"><h3 style="margin-top:0">Instalação e equipamento</h3><div class="grid g4">
+ ${F('Unidade ou sistema de processo','proc.sistema',{cls:'span2',ph:'Ex.: refrigeração por amônia, caldeira 2, extração'})}${F('Equipamento','proc.equip',{rr:1})}${F('TAG','proc.tag',{ph:'Ex.: SL-02'})}
+ ${sel('Tipo de equipamento','proc.tipoEq',EQUIP_PROC)}${sel('Enquadrado na NR-13?','proc.nr13',['Sim','Não','Não sei'])}${sel('Fase da operação','proc.fase',FASES_PROC)}${F('Ponto exato da liberação','proc.ponto',{ph:'Ex.: válvula de dreno na base do vaso'})}
+ ${F('Pressão de operação','proc.pressao',{ph:'Ex.: 12 bar'})}${F('Temperatura de operação','proc.temp',{ph:'Ex.: -30 °C'})}</div></div>
+ <div class="card"><h3 style="margin-top:0">O que aconteceu</h3><label class="f">Eventos (marque todos)</label>${chips(EVENTOS_PROC,'proc.eventos')}
+ <div class="grid g3" style="margin-top:8px">${sel('Houve perda de contenção primária (LOPC)?','proc.lopc',['Sim','Não'],{calc:'Saída não planejada de produto do equipamento, inclusive vapor, água quente e ar comprimido.'})}</div></div>`;
+ if(lib)h+=`<div class="card"><h3 style="margin-top:0">Substância liberada</h3><div class="grid g4">
+ ${sel('Substância','proc.subst',SUBST.map(s=>s[0]),{cls:'span2'})}${P.subst==='Outra'?F('Qual substância','proc.substOutra'):''}${sel('Estado','proc.estado',['Gás ou vapor','Líquido','Líquido bifásico (flash)','Sólido ou pó'])}
+ ${sel('Categoria de quantidade limite (TRC)','proc.trc',TRC.map(t=>t.k),{calc:(TRC.find(t=>t.k===P.trc)||{}).n||'Sugerida pela substância. Confira na API RP 754.'})}
+ ${F('Quantidade liberada estimada (kg)','proc.qtd',{rr:1,ph:'Ex.: 35'})}${F('Duração da liberação (min)','proc.dur',{rr:1,ph:'Ex.: 20'})}${sel('Onde liberou','proc.amb',['Ao ar livre','Ambiente fechado'])}
+ ${sel('Para onde foi o produto','proc.destino',['Atmosfera','Piso ou contenção (dique, bacia)','Rede de drenagem ou pluvial','Solo fora da contenção','Rio, córrego ou lago'],{cls:'span2'})}</div>
+ ${L&&q?`<div class="alert a-bl" style="margin-top:10px">${IC.info}<div>Liberação considerada: <b>${nfmt(q,1)} kg em 1 hora</b>${num(P.dur)>60?' (proporcional à duração)':''}. Limites para ${esc(L.T.k)} ${low(P.amb||'ao ar livre')}: Tier 1 ${L.t1?nfmt(L.t1,2)+' kg':'não se aplica'} · Tier 2 ${nfmt(L.t2,2)} kg.</div></div>`:''}
+ <p class="calc" style="margin-top:8px">Para converter litros em kg, multiplique pela densidade: amônia líquida cerca de 0,6 a 0,68 kg/L, GLP cerca de 0,55 kg/L, diesel cerca de 0,84 kg/L, água 1 kg/L.</p></div>`;
+ h+=`<div class="card"><h3 style="margin-top:0">Consequências</h3><div class="grid g4">
+ ${sel('Pessoas atingidas?','proc.vit',['Sim','Não'],{calc:P.vit==='Sim'?'Preencha a aba Pessoa e histórico.':''})}${sel('Pior consequência para trabalhador','proc.emp',['Nenhuma','Primeiros socorros','Lesão registrável (atendimento médico ou restrição)','Afastamento','Internação hospitalar','Fatalidade'])}
+ ${sel('Pessoas de fora da empresa','proc.terc',['Nenhuma','Atendimento médico','Internação hospitalar','Fatalidade'])}${sel('Evacuação interna','proc.evac',['Não houve','Evacuação do setor','Evacuação da unidade'])}
+ ${sel('Comunidade','proc.com',['Nenhum','Odor ou reclamação da vizinhança','Abrigo no local ou evacuação oficial'])}${sel('Meio ambiente','proc.ambI',['Sem impacto ambiental','Contido no local','Atingiu solo ou água fora da contenção'])}
+ ${sel('Plano de emergência','proc.pae',['Não acionado','Acionado, sem intervenção','Acionado com medidas de intervenção e controle','Acionado com apoio externo (bombeiros, Defesa Civil)'],{cls:'span2'})}
+ ${F('Dano direto ao patrimônio (R$)','proc.custo',{rr:1,calc:cu?`Cerca de US$ ${nfmt(cu/usdCot())} (cotação ${nfmt(usdCot(),2)} nas configurações)`:''})}${F('Horas de produção parada','proc.prodH')}${F('Perda de produção (R$)','proc.prodR')}
+ ${sel('Repercussão','proc.imagem',['Sem repercussão','Repercussão local','Imprensa ou redes sociais'])}${sel('Evento de grande proporção?','proc.grande',['Não','Sim'],{calc:'Avaliação da empresa. Usado na comunicação da NR-13.'})}</div></div>
+ <div class="card"><h3 style="margin-top:0">Sinais de desafio às barreiras (Tier 3)</h3><p class="hint" style="margin:0">Marque se aconteceu antes ou durante o evento. Eles mostram barreiras sendo exigidas antes da perda acontecer.</p>${chips(SINAIS_T3,'proc.sinais')}</div>
+ <div class="card"><h3 style="margin-top:0">Gestão de mudanças</h3><div class="grid g3">${sel('Houve mudança recente no equipamento, produto, procedimento ou equipe?','proc.moc',['Não houve mudança','Sim, com gestão de mudanças (MOC) aprovada','Sim, sem gestão de mudanças','Não verificado'],{cls:'span2'})}</div>
+ ${P.moc&&P.moc.startsWith('Sim')?F('Qual mudança','proc.mocDesc',{t:'area',h:60}):''}
+ ${P.moc==='Sim, sem gestão de mudanças'?`<div class="alert a-wa" style="margin-top:8px">${IC.warn}<div>Mudança sem análise é causa frequente de acidentes de processo. Registre como causa na categoria Gestão de mudanças do Ishikawa.</div></div>`:''}</div>`;
+ const C=comunicacoes(cur);
+ h+=`<div class="card"><h3 style="margin-top:0">Comunicações legais do evento de processo</h3>${C.length?C.map(c=>{const st=P.comSt[c.k]||'Pendente';const late=st==='Pendente'&&c.prazo&&c.prazo<hoje();return`<div class="list-item"><div class="row" style="gap:8px"><b>${esc(c.n)}</b>${c.prazo?`<span class="pill ${late?'p-bad':'p-wa'}">Prazo ${fd(c.prazo)}</span>`:''}</div><p class="hint" style="margin:4px 0 8px">${esc(c.det)}</p><div class="grid g3">${sel('Situação','proc.comSt.'+c.k,['Pendente','Feita','Não se aplica'],{ph:'Pendente'})}${F('Data da comunicação','proc.comDt.'+c.k,{t:'date'})}${F('Protocolo ou observação','proc.comOb.'+c.k)}</div></div>`}).join(''):'<p class="hint" style="margin:0">Pelo que foi preenchido, não há comunicação extra além da CAT (quando houver trabalhador atingido). Revise se as consequências mudarem.</p>'}
+ <p class="calc" style="margin-top:8px">Prazos de 2 dias úteis conforme as páginas oficiais da NR-13 e da NR-20 no gov.br, sem considerar feriados. A CAT segue o prazo da aba Ocorrência.</p></div>
+ <p class="calc">Classificação conforme o CCPS Process Safety Metrics, alinhado à API RP 754. As categorias de quantidade sugeridas para cada substância são estimativas: confira na norma.${A.t!==T.t?' A classificação final foi alterada manualmente.':''}</p>`;
+ return h}
+
+/* ----- Análise: bow-tie ----- */
+function aBow(ts){const W=cur.bow;const tA=topAuto(cur),pA=perigoAuto(cur);
+ const sg=(k,f)=>[...new Set(ts.flatMap(t=>t[f]||[]))].filter(s=>!W[k].some(x=>low(x.t)===low(s))).slice(0,6);
+ const side=(k,tit,sub,f,bt)=>`<div class="card"><div class="row"><h3 style="margin:0">${tit}</h3><span class="sp"></span><button class="ib sm" data-a="bowAdd" data-v="${k}">${IC.plus}${bt}</button></div><p class="hint" style="margin-top:6px">${sub}</p>
+  ${W[k].map((a,j)=>`<div class="list-item"><button class="ib sm ghost danger x" data-del="bow.${k}.${j}">${IC.x}</button>${F(k==='ameacas'?'Ameaça '+(j+1):'Consequência '+(j+1),'bow.'+k+'.'+j+'.t',{rr:1})}
+   <div style="margin-top:6px">${a.b.map((b,m)=>`<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><input data-p="bow.${k}.${j}.b.${m}.t" value="${esc(b.t)}" placeholder="Barreira" style="flex:1;min-width:0"><select data-p="bow.${k}.${j}.b.${m}.e" style="width:130px">${['Funcionou','Falhou','Não existia','Foi contornada'].map(x=>`<option${b.e===x?' selected':''}>${x}</option>`).join('')}</select><button class="ib sm ghost" data-del="bow.${k}.${j}.b.${m}">${IC.x}</button></div>`).join('')}
+   <button class="ib sm" data-a="bowAddB" data-v="${k}.${j}">${IC.plus}Barreira</button></div></div>`).join('')||'<div class="empty">Nenhuma ainda.</div>'}
+  ${sg(k,f).length?`<div class="sug">Sugestões para este tipo de evento:<div class="chips" style="margin-top:4px">${sg(k,f).map(s=>`<span class="chip add" data-a="bowSug" data-v="${k}" data-t="${esc(s)}">${esc(s)}</span>`).join('')}</div></div>`:''}</div>`;
+ let h=`<div class="card"><h3 style="margin-top:0">Bow-tie (gravata-borboleta)</h3><p class="hint">No centro fica o evento topo, o momento em que se perde o controle do perigo. À esquerda, o que pode causar o evento e as barreiras de prevenção. À direita, o que o evento pode causar e as barreiras de mitigação. É o método recomendado pelo CCPS para acidentes de processo.</p><div class="grid g2">
+ ${F('Perigo','bow.perigo',{ph:pA||'Ex.: amônia sob pressão no sistema de refrigeração',rr:1})}${F('Evento topo','bow.top',{ph:tA||'Ex.: perda de contenção de amônia no separador',rr:1})}</div>
+ ${cur.barreiras.some(b=>b.n)?`<button class="ib sm" style="margin-top:8px" data-a="bowImport">${IC.spark}Trazer as barreiras já analisadas</button>`:''}</div>
+ <div class="grid g2">${side('ameacas','Ameaças e prevenção','O que pode levar ao evento topo e o que deveria impedir.','ame','Ameaça')}${side('conseq','Consequências e mitigação','O que o evento pode causar e o que deveria reduzir o dano.','con','Consequência')}</div>
+ <div class="card"><div class="row"><h3 style="margin:0">Diagrama bow-tie</h3><span class="sp"></span><button class="ib sm pri" data-a="pngBow">${IC.dl}Baixar PNG</button></div><div class="diagram" style="margin-top:10px">${bowSVG(cur).svg}</div></div>`;
+ return h}
+
+/* ----- Desenho do bow-tie ----- */
+function bowSVG(i,o={}){const B=i.bow;const W=1500,colW=230,xL=30,xR=W-30-colW,cx=W/2,R=80,titleH=84,y0=titleH+78,gap=10;
+ const top=B.top||topAuto(i)||'Evento topo',haz=B.perigo||perigoAuto(i)||'Perigo';
+ const col={Funcionou:['#DCFCE7','#16A34A'],Falhou:['#FEE2E2','#DC2626'],'Não existia':['#FFFFFF','#9CA3AF'],'Foi contornada':['#FEF3C7','#D97706']};
+ const aL=xL+colW+22,aR=cx-R-26,avail=aR-aL;
+ const prep=arr=>arr.filter(a=>a.t).map(a=>{const L=wrap(a.t,colW-30,'600 13px Inter').slice(0,5);const bs=a.b.filter(b=>b.t);const n=bs.length;const bw=n?Math.min(104,(avail-(n-1)*gap)/n):0;
+  const bb=bs.map(b=>{const l=wrap(b.t,bw-10,'600 10.5px Inter').slice(0,5);return{b,l,h:l.length*12.5+30}});const bh=Math.max(L.length*17+24,...bb.map(x=>x.h),56);return{a,L,bb,bw,h:bh+22}});
+ const Lt=prep(B.ameacas),Rt=prep(B.conseq);const HL=Lt.reduce((s,r)=>s+r.h,0),HR=Rt.reduce((s,r)=>s+r.h,0);const bodyH=Math.max(HL,HR,2*R+60);const cy=y0+bodyH/2;const H=y0+bodyH+74;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Inter, Arial, sans-serif">${o.fonts?`<defs><style>${FONTS_CSS}</style></defs>`:''}<rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="0" width="${W}" height="6" fill="#F59E0B"/>`;
+ s+=`<text x="30" y="42" font-family="Bebas Neue, Impact, sans-serif" font-size="30" fill="#14171B" letter-spacing=".5">BOW-TIE · BARREIRAS DO EVENTO DE PROCESSO</text><text x="30" y="62" font-size="12.5" fill="#555">${ex(i.codigo)}${i.ident.empresa?' · '+ex(i.ident.empresa):''}${i.ident.data?' · ocorrência em '+fd(i.ident.data):''}${i.proc.sistema?' · '+ex(i.proc.sistema):''}</text>`;
+ if(o.logo!==false)s+=`<image href="${LOGO_LIGHT}" x="${W-118}" y="10" width="88" height="62" preserveAspectRatio="xMidYMid meet"/>`;
+ const hl=wrap(haz,300,'700 13px Inter').slice(0,2),hw=Math.max(...hl.map(l=>tw(l,'700 13px Inter')))+40,hh=hl.length*16+30,hy=titleH+2;
+ s+=`<line x1="${cx}" y1="${hy+hh}" x2="${cx}" y2="${cy-R}" stroke="#14171B" stroke-width="2" stroke-dasharray="4 4"/><rect x="${cx-hw/2}" y="${hy}" width="${hw}" height="${hh}" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="${cx}" y="${hy+15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309" letter-spacing=".8">PERIGO</text>${hl.map((l,j)=>`<text x="${cx}" y="${hy+31+j*16}" text-anchor="middle" font-size="13" font-weight="700" fill="#14171B">${ex(l)}</text>`).join('')}`;
+ const hd=(x,t,a)=>`<text x="${x}" y="${y0-12}" text-anchor="${a}" font-family="Bebas Neue, Impact, sans-serif" font-size="16" fill="#6b7280" letter-spacing=".8">${t}</text>`;
+ s+=hd(xL,'AMEAÇAS (CAUSAS)','start')+hd((aL+aR)/2,'BARREIRAS DE PREVENÇÃO','middle')+hd(W-(aL+aR)/2,'BARREIRAS DE MITIGAÇÃO','middle')+hd(W-30,'CONSEQUÊNCIAS','end');
+ const draw=(rows,left)=>{let y=cy-(left?HL:HR)/2;let g='';
+  if(!rows.length)g+=`<text x="${left?xL:W-30}" y="${cy+4}" text-anchor="${left?'start':'end'}" font-size="12" font-style="italic" fill="#9aa1aa">${left?'sem ameaças registradas':'sem consequências registradas'}</text>`;
+  for(const r of rows){const ry=y+r.h/2;const bx=left?xL:xR;const bh=r.L.length*17+24;const ac=left?'#F59E0B':'#DC2626';
+   const xs=left?bx+colW:cx+R+26,xe=left?cx-R-26:bx;const dx=(left?xe:xs)-cx,dy=ry-cy,d=Math.hypot(dx,dy)||1;const ex2=cx+dx/d*R,ey2=cy+dy/d*R;
+   g+=`<line x1="${xs}" y1="${ry}" x2="${xe}" y2="${ry}" stroke="#6b7280" stroke-width="2"/><line x1="${left?xe:xs}" y1="${ry}" x2="${ex2}" y2="${ey2}" stroke="#6b7280" stroke-width="2"/>`;
+   g+=`<rect x="${bx}" y="${ry-bh/2}" width="${colW}" height="${bh}" rx="8" fill="#fff" stroke="#14171B" stroke-width="1.4"/><rect x="${left?bx:bx+colW-6}" y="${ry-bh/2}" width="6" height="${bh}" rx="3" fill="${ac}"/>`;
+   r.L.forEach((l,j)=>g+=`<text x="${left?bx+16:bx+colW-16}" y="${ry-bh/2+20+j*17}" text-anchor="${left?'start':'end'}" font-size="13" font-weight="600" fill="#1f2328">${ex(l)}</text>`);
+   const n=r.bb.length;const tot=n*r.bw+(n-1)*gap;let x=left?aL+(avail-tot)/2:W-aR+(avail-tot)/2;
+   for(const b of r.bb){const[f,st]=col[b.b.e]||col['Não existia'];const ne=b.b.e==='Não existia';const by=ry-b.h/2;
+    g+=`<rect x="${x}" y="${by}" width="${r.bw}" height="${b.h}" rx="6" fill="${f}" stroke="${st}" stroke-width="1.8"${ne?' stroke-dasharray="5 4"':''}/>`;
+    b.l.forEach((l,j)=>g+=`<text x="${x+r.bw/2}" y="${by+15+j*12.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2328">${ex(l)}</text>`);
+    g+=`<text x="${x+r.bw/2}" y="${by+b.h-9}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${st}">${ex((b.b.e||'').toUpperCase())}</text>`;x+=r.bw+gap}
+   y+=r.h}
+  return g};
+ s+=draw(Lt,1)+draw(Rt,0);
+ const tl=wrap(top,R*2-34,'700 13px Inter').slice(0,4);
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#14171B" stroke="#F59E0B" stroke-width="5"/><text x="${cx}" y="${cy-tl.length*8-4}" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="15" fill="#F59E0B" letter-spacing=".8">EVENTO TOPO</text>${tl.map((l,j)=>`<text x="${cx}" y="${cy-tl.length*8+14+j*16}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${ex(l)}</text>`).join('')}`;
+ const ly=H-24;let lx=30;s+=`<line x1="30" y1="${ly-22}" x2="${W-30}" y2="${ly-22}" stroke="#e5e7eb"/>`;
+ for(const k of ['Funcionou','Falhou','Foi contornada','Não existia']){const[f,st]=col[k];s+=`<rect x="${lx}" y="${ly-9}" width="22" height="16" rx="4" fill="${f}" stroke="${st}" stroke-width="1.6"${k==='Não existia'?' stroke-dasharray="4 3"':''}/><text x="${lx+30}" y="${ly+4}" font-size="12" fill="#444">${k}</text>`;lx+=30+tw(k,'400 12px Inter')+26}
+ s+=`<text x="${W-30}" y="${ly+4}" text-anchor="end" font-size="11" fill="#888">SafeSeg · Investigação de acidentes · bow-tie (CCPS)</text></svg>`;
+ return{svg:s,w:W,h:H}}
+async function bowBlob(){await document.fonts.ready;const r=bowSVG(cur,{fonts:1});return svgPng(r.svg,r.w,r.h,2)}
+
+/* ----- Relatório: seção de processo ----- */
+function relProc(i,kv,sec){if(!isProc(i))return'';const P=i.proc,T=tierFinal(i),[c1,c2]=TIERC[T.t],L=tqLim(i),q=qtdHora(i),C=comunicacoes(i);
+ let h=sec('Segurança de processo')+`<div style="display:flex;gap:12px;align-items:center;margin:0 0 10px;break-inside:avoid"><div style="background:${c2};color:${c1};border:1.5px solid ${c1};border-radius:8px;padding:6px 14px;font:400 22pt 'Bebas Neue';line-height:1.1">${T.t?'TIER '+T.t:'NÃO SE ENQUADRA'}</div><div style="font-size:9.5pt">${T.mot.map(m=>esc(m)).join('<br>')||'Dados insuficientes para classificar.'}<br><span class="note">CCPS Process Safety Metrics / API RP 754</span></div></div>`;
+ h+=kv([['Unidade ou sistema',P.sistema],['Equipamento',[P.equip,P.tag].filter(Boolean).join(' · ')],['Tipo de equipamento',P.tipoEq],['Enquadrado na NR-13',P.nr13],['Fase da operação',P.fase],['Condição de operação',[P.pressao,P.temp].filter(Boolean).join(' · ')],['Eventos',P.eventos.join(', ')],['Perda de contenção primária',P.lopc],['Ponto da liberação',P.ponto],['Substância',substNome(i)+(P.estado?' · '+P.estado:'')],['Categoria de quantidade (TRC)',P.trc?(TRC.find(t=>t.k===P.trc)||{}).n:''],['Quantidade liberada',num(P.qtd)?`${nfmt(num(P.qtd),1)} kg${num(P.dur)?' em '+nfmt(num(P.dur))+' min':''}${L&&q?` · limites Tier 1 ${L.t1?nfmt(L.t1,2)+' kg':'não se aplica'} e Tier 2 ${nfmt(L.t2,2)} kg (${low(P.amb||'ao ar livre')})`:''}`:''],['Destino do produto',P.destino]]);
+ h+=`<h3>Consequências</h3>`+kv([['Trabalhadores',P.emp],['Pessoas de fora da empresa',P.terc],['Evacuação interna',P.evac],['Comunidade',P.com],['Meio ambiente',P.ambI],['Plano de emergência',P.pae],['Dano direto ao patrimônio',num(P.custo)?'R$ '+nfmt(num(P.custo))+` (cerca de US$ ${nfmt(num(P.custo)/usdCot())})`:''],['Produção parada',P.prodH?P.prodH+' h':''],['Perda de produção',P.prodR],['Repercussão',P.imagem],['Sinais de desafio às barreiras',(P.sinais||[]).join('; ')],['Gestão de mudanças',P.moc+(P.mocDesc?' · '+P.mocDesc:'')]]);
+ if(C.length)h+=`<h3>Comunicações legais</h3><table><thead><tr><th>Comunicação</th><th style="width:13%">Prazo</th><th style="width:13%">Situação</th><th style="width:24%">Data e protocolo</th></tr></thead>${C.map(c=>`<tr><td>${esc(c.n)}</td><td>${c.prazo?fd(c.prazo):'—'}</td><td>${esc(P.comSt[c.k]||'Pendente')}</td><td>${fd(P.comDt[c.k]||'')} ${esc(P.comOb[c.k]||'')}</td></tr>`).join('')}</table>`;
+ return h}
+
+/* ----- Exemplo de processo (dados fictícios) ----- */
+function exemploAmonia(){const o=novaInv();const d=new Date();d.setDate(d.getDate()-5);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);const ds=d.toISOString().slice(0,10);
+ const add=n=>{const x=new Date(ds+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};const z=(t,st,raiz)=>({id:uid(),t,st,raiz:!!raiz});
+ Object.assign(o.ident,{empresa:'Frigorífico Exemplo S.A. (fictício)',cnpj:'00.000.000/0001-00',unidade:'Unidade industrial',setor:'Sala de máquinas da refrigeração',local:'Separador de líquido de baixa pressão, ponto de dreno de óleo',data:ds,hora:'02:15',tipo:TIPOS_PROC[0],grav:'Sem afastamento',sev:5,prob:3,atividade:'Drenagem de óleo do separador de líquido de baixa pressão',rotina:'Rotineira',equip:'Separador de líquido SL-02',tipoNbr:'Contato com produto químico (inalação, ingestão ou absorção)',dataInicio:add(0),cat:{emitida:'Emitida',numero:'0000000000',data:add(1)}});
+ o.comissao=[{nome:CFG.resp,funcao:CFG.reg,papel:'Coordenador da investigação'},{nome:'Luiza Martins',funcao:'Engenheira de processo',papel:'Processo e refrigeração'},{nome:'Fábio Nunes',funcao:'Supervisor de manutenção',papel:'Manutenção'},{nome:'Renata Alves',funcao:'Membro da CIPA',papel:'Representante da CIPA'}];
+ Object.assign(o.proc,{sistema:'Refrigeração industrial por amônia, circuito de baixa pressão',equip:'Separador de líquido de baixa pressão',tag:'SL-02',tipoEq:'Vaso de pressão',nr13:'Sim',fase:'Drenagem ou purga',ponto:'Válvula de dreno de óleo na base do separador',pressao:'0,2 bar (manométrica)',temp:'-30 °C',eventos:['Vazamento ou liberação'],lopc:'Sim',subst:'Amônia (NH3)',estado:'Líquido bifásico (flash)',trc:'TRC-4',qtd:'35',dur:'20',amb:'Ambiente fechado',destino:'Atmosfera',vit:'Sim',emp:'Lesão registrável (atendimento médico ou restrição)',terc:'Nenhuma',evac:'Evacuação do setor',com:'Odor ou reclamação da vizinhança',ambI:'Sem impacto ambiental',pae:'Acionado com medidas de intervenção e controle',custo:'',prodH:'3',prodR:'R$ 48.000',imagem:'Sem repercussão',grande:'Não',moc:'Sim, sem gestão de mudanças',mocDesc:'Exaustor de emergência retirado para manutenção dois dias antes, sem medida compensatória e sem aviso à operação.',comSt:{amb:'Feita'},comDt:{amb:add(1)},comOb:{amb:'Comunicação registrada no órgão ambiental (exemplo)'}});
+ Object.assign(o.vit,{nome:'Anderson Ribeiro (fictício)',cpf:'000.000.000-00',matricula:'2087',funcao:'Operador de refrigeração',admissao:add(-1500),dataFuncao:add(-700),nasc:'1990-08-03',inicioJornada:'22:00',turno:'3º turno (noite), único operador na sala de máquinas',
+  trein:[{n:'Operação de sistemas de refrigeração por amônia',dt:add(-700),val:add(300)},{n:'NR-13 Segurança na operação de unidades de processo',dt:add(-680),val:''},{n:'Brigada de emergência',dt:add(-200),val:add(165)}],aso:{data:add(-120),res:'Apto'},
+  epis:[{n:'Máscara de fuga para amônia',ca:'00000',ent:'Sim',uso:'Sim'},{n:'Óculos de ampla visão',ca:'00000',ent:'Sim',uso:'Não'},{n:'Luva nitrílica',ca:'00000',ent:'Sim',uso:'Sim'}],
+  antecedentes:'Nenhum acidente anterior.',lesao:{nat:['Intoxicação'],partes:['olhos','internos'],agente:'Amônia liberada pelo dreno de óleo do separador SL-02',desc:'Irritação nos olhos e nas vias respiratórias por inalação de amônia. Atendido no pronto-socorro e liberado após observação, com 2 dias de restrição de atividade.',atend:'Brigada e pronto-socorro'},afast:{dias:'0',debitados:'',retorno:''}});
+ o.localHist={condicoes:'Exaustor de emergência da sala de máquinas fora do lugar, em manutenção. Sala com um único operador no turno da noite.',manutencao:'Separador com inspeção de segurança NR-13 em dia. Válvula de dreno do tipo esfera comum, sem retorno por mola.',anteriores:'Dois relatos de cheiro forte de amônia durante drenagens nos últimos 12 meses, sem investigação.'};
+ o.relato='Às 2h, o operador iniciou a drenagem de óleo do separador de líquido SL-02, abrindo a válvula de dreno na base do vaso. Às 2h10, um alarme de alta temperatura de descarga tocou em outro compressor e ele se afastou para verificar, deixando o dreno aberto. Com o óleo já drenado, a amônia começou a sair pelo dreno. Às 2h15, o detector de amônia alarmou na sala de controle. O exaustor de emergência não partiu porque havia sido retirado para manutenção dois dias antes. O operador voltou, sentiu forte irritação, colocou a máscara de fuga e saiu da sala. A brigada entrou com equipamento autônomo e fechou a válvula de bloqueio às 2h35. Estimativa da equipe de processo: cerca de 35 kg de amônia liberados em 20 minutos.';
+ o.tempo=[{h:'22:00',f:'antes',desc:'Início do turno da noite, com um único operador na sala de máquinas.',fonte:'Escala do turno'},{h:'02:00',f:'antes',desc:'Operador abre o dreno de óleo do separador SL-02.',fonte:'Entrevista com o operador'},{h:'02:10',f:'antes',desc:'Alarme em outro compressor; operador se afasta com o dreno aberto.',fonte:'Histórico de alarmes'},{h:'02:15',f:'evento',desc:'Amônia sai pelo dreno; detector alarma e o exaustor de emergência não parte.',fonte:'Histórico de alarmes'},{h:'02:20',f:'depois',desc:'Operador usa a máscara de fuga, sai da sala e aciona a brigada. Setor evacuado.',fonte:'Relatório da brigada'},{h:'02:35',f:'depois',desc:'Brigada fecha a válvula de bloqueio com equipamento autônomo.',fonte:'Relatório da brigada'}];
+ o.entrevistas=[{nome:'Anderson Ribeiro (fictício)',funcao:'Operador de refrigeração',rel:'Acidentado',dt:add(1),decl:'A drenagem a gente faz toda semana. Abro o dreno e fico olhando até sair só gás, aí fecho. Nessa noite tocou o alarme do compressor 3 e eu fui ver, achei que ainda tinha óleo para sair. Quando voltei o cheiro já estava muito forte. O exaustor estava desmontado desde segunda.'},{nome:'Fábio Nunes',funcao:'Supervisor de manutenção',rel:'Supervisor / líder',dt:add(1),decl:'Retiramos o motor do exaustor para rebobinar. Não passou por gestão de mudanças porque a gente não via como mudança, era só uma manutenção.'}];
+ o.docs=[{n:'Permissão de Trabalho / APR da tarefa',s:'Não existe',o:'Drenagem tratada como rotina, sem APR'},{n:'Procedimento operacional da tarefa',s:'Não existe',o:'Não há procedimento escrito de drenagem de óleo'},{n:'Ficha de entrega de EPI',s:'Conferido e adequado'},{n:'Certificados de treinamento do acidentado',s:'Conferido e adequado'},{n:'ASO do acidentado',s:'Conferido e adequado'},{n:'Registro de manutenção do equipamento',s:'Conferido com falhas',o:'Retirada do exaustor sem prazo de retorno'},{n:'Inventário de riscos do PGR (setor)',s:'Conferido com falhas',o:'Cenário de vazamento no dreno não consta'},{n:'Imagens de câmeras (CFTV)',s:'Conferido e adequado'},{n:'Ordem de serviço de segurança',s:'Conferido e adequado'}];
+ o.barreiras=[{n:'Válvula de dreno com fechamento automático por mola',tp:'Física / engenharia',lado:'Prevenção',e:'Não existia',o:'Válvula de esfera comum'},{n:'Procedimento de drenagem de óleo com acompanhamento contínuo',tp:'Administrativa',lado:'Prevenção',e:'Não existia',o:'Drenagem feita pelo costume'},{n:'Alarme crítico com resposta do operador',tp:'Supervisão',lado:'Prevenção',e:'Foi contornada',o:'Operador sozinho precisou atender dois alarmes ao mesmo tempo'},{n:'Detecção de gás com alarme',tp:'Emergência / resposta',lado:'Mitigação',e:'Funcionou',o:'Alarmou na sala de controle às 2h15'},{n:'Ventilação ou exaustão de emergência',tp:'Física / engenharia',lado:'Mitigação',e:'Falhou',o:'Exaustor retirado para manutenção, sem medida compensatória'},{n:'EPI de fuga e resgate (máscara, equipamento autônomo)',tp:'EPI',lado:'Mitigação',e:'Funcionou',o:'Operador saiu com a máscara de fuga'},{n:'Plano de resposta a emergências e brigada',tp:'Emergência / resposta',lado:'Mitigação',e:'Funcionou',o:'Brigada fechou o bloqueio em 20 minutos'}];
+ const r1=z('Dreno de óleo sem válvula de fechamento rápido com mola','Confirmada',1),r2=z('Não existe procedimento de drenagem de óleo com acompanhamento contínuo','Confirmada',1),r3=z('Exaustor de emergência retirado sem gestão de mudanças e sem medida compensatória','Confirmada',1),r4=z('Vazamento no dreno de óleo não previsto na análise de riscos','Confirmada',1);
+ o.ishi.modelo='proc';o.ishi.efeito='Vazamento de cerca de 35 kg de amônia no separador SL-02, com operador intoxicado';
+ Object.assign(o.ishi.c,{proj:[r1,z('Sala de máquinas depende de um único exaustor de emergência','Confirmada')],ativ:[z('Exaustor em manutenção há 2 dias sem prazo de retorno','Confirmada'),z('Falha do detector de amônia','Descartada')],oper:[r2,z('Operador se afastou do dreno aberto para atender outro alarme','Confirmada')],pess:[z('Um único operador para toda a sala de máquinas no turno da noite','Confirmada'),z('Fadiga no fim do turno da noite','Hipótese')],moc:[r3],risc:[r4,z('Plano de emergência sem cenário de vazamento com exaustor parado','Confirmada'),z('Relatos anteriores de cheiro de amônia não foram investigados','Confirmada')]});
+ o.porques=[{id:uid(),ini:'Amônia saiu pelo dreno de óleo do separador',cat:'Procedimentos e operação',raiz:true,p:['Porque a válvula de dreno ficou aberta sem ninguém junto','Porque o operador saiu para atender um alarme em outro compressor','Porque ele estava sozinho e não há procedimento que exija acompanhamento contínuo da drenagem','Porque a drenagem de óleo nunca foi tratada como tarefa crítica na análise de riscos']},
+  {id:uid(),ini:'A concentração de amônia subiu rápido na sala de máquinas',cat:'Gestão de mudanças',raiz:true,p:['Porque a exaustão de emergência não funcionou','Porque o exaustor estava retirado para manutenção','Porque a retirada não passou por gestão de mudanças','Porque a regra de gestão de mudanças não inclui a retirada de equipamentos de segurança']}];
+ o.bow={perigo:'Amônia líquida e vapor no circuito de baixa pressão',top:'Perda de contenção de amônia no separador SL-02',
+  ameacas:[{id:uid(),t:'Dreno de óleo aberto sem acompanhamento',b:[{t:'Válvula de dreno com fechamento automático por mola',e:'Não existia'},{t:'Procedimento de drenagem com acompanhamento contínuo',e:'Não existia'},{t:'Alarme com resposta do operador',e:'Foi contornada'}]},{id:uid(),t:'Corrosão ou falha de junta no separador',b:[{t:'Inspeção de segurança NR-13 do vaso',e:'Funcionou'}]}],
+  conseq:[{id:uid(),t:'Intoxicação de trabalhadores na sala de máquinas',b:[{t:'Detecção de amônia com alarme',e:'Funcionou'},{t:'Exaustão de emergência',e:'Falhou'},{t:'Máscara de fuga',e:'Funcionou'}]},{id:uid(),t:'Nuvem de amônia atingindo outros setores e a vizinhança',b:[{t:'Exaustão de emergência',e:'Falhou'},{t:'Brigada com equipamento autônomo',e:'Funcionou'}]}]};
+ o.concl.contrib='• Um único operador para toda a sala de máquinas no turno da noite\n• Sala de máquinas depende de um único exaustor de emergência\n• Relatos anteriores de cheiro de amônia não foram investigados';
+ o.concl.licoes='Verificar todos os pontos de dreno de óleo de amônia da unidade e de outras unidades com refrigeração. Tratar a retirada de qualquer equipamento de segurança como mudança, com medida compensatória antes de retirar.';
+ o.acoes=[{id:uid(),o:'Instalar válvula de dreno de fechamento rápido com mola em todos os pontos de drenagem de óleo',h:'Engenharia',c:r1.id,q:'Manutenção de refrigeração',qd:add(15),onde:'Sala de máquinas',como:'Válvula homem-morto antes da válvula de esfera existente',custo:'R$ 3.600',st:'Em andamento'},
+  {id:uid(),o:'Interligar o detector de amônia à exaustão de emergência e instalar segundo exaustor',h:'Engenharia',c:r3.id,q:'Engenharia de manutenção',qd:add(45),onde:'Sala de máquinas',como:'Partida automática pelo detector, com alarme de falha do exaustor',custo:'R$ 22.000',st:'Aberta'},
+  {id:uid(),o:'Criar procedimento de drenagem de óleo com acompanhamento contínuo e proibição de deixar o dreno aberto',h:'Administrativa',c:r2.id,q:'Engenheira de processo',qd:add(7),onde:'Refrigeração',como:'Procedimento ilustrado, treinamento prático e checklist',custo:'',st:'Concluída',dc:add(4),ef:'Pendente'},
+  {id:uid(),o:'Incluir a retirada de equipamentos de segurança na gestão de mudanças, com medida compensatória obrigatória',h:'Administrativa',c:r3.id,q:'SESMT e manutenção',qd:add(20),onde:'Toda a unidade',como:'Revisão do procedimento de MOC',custo:'',st:'Aberta'},
+  {id:uid(),o:'Revisar a análise de riscos do sistema de amônia com os cenários de drenagem e de exaustor parado',h:'Administrativa',c:r4.id,q:'Engenheira de processo',qd:add(30),onde:'Refrigeração',como:'HAZOP do circuito de baixa pressão',custo:'R$ 8.000',st:'Aberta'},
+  {id:uid(),o:'Avaliar a redução do inventário de amônia (sistema de baixa carga)',h:'Substituição',c:'',q:'Diretoria industrial',qd:add(120),onde:'Unidade',como:'Estudo técnico e econômico',custo:'',st:'Aberta'}];
+ o.concl.resumo=gerarResumo(o);
+ return o}
+
 /* ===== Interações ===== */
 function abrir(id){cur=INVS.find(i=>i.id===id);tab='oc';subAna='bar';render();scrollTo(0,0)}
 function modal(html,cls=''){const m=document.createElement('div');m.className='modal '+cls;m.innerHTML=`<div class="box">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove()});document.body.appendChild(m);return m}
 function cfgModal(){const m=modal(`<h2>Configurações</h2><p class="hint">Usadas em novas investigações e nas taxas do painel.</p><div class="grid g2">
  <label class="f span3">Responsável técnico (coordenador padrão)<input id="cResp" value="${esc(CFG.resp)}"></label><label class="f span3">Cargo e registro<input id="cReg" value="${esc(CFG.reg)}"></label>
- <label class="f">Ano das taxas<input id="cAno" value="${esc(CFG.ano)}"></label><label class="f">Horas-homem trabalhadas no ano<input id="cHht" value="${esc(CFG.hht)}" placeholder="Ex.: 480000"></label></div>
+ <label class="f">Ano das taxas<input id="cAno" value="${esc(CFG.ano)}"></label><label class="f">Horas-homem trabalhadas no ano<input id="cHht" value="${esc(CFG.hht)}" placeholder="Ex.: 480000"></label><label class="f">Cotação do dólar (R$)<input id="cUsd" value="${esc(CFG.usd||'')}" placeholder="Ex.: 5,50"><span class="calc">Usada nos limites de dano em US$ do Tier de processo.</span></label></div>
  <div class="row" style="margin-top:16px"><span class="sp"></span><button class="ib" data-close>Cancelar</button><button class="ib pri" id="cOk">Salvar</button></div>`);
- m.querySelector('#cOk').onclick=()=>{CFG.resp=$('cResp').value;CFG.reg=$('cReg').value;CFG.ano=$('cAno').value;CFG.hht=$('cHht').value;saveCfg();m.remove();render();toast('Configurações salvas')}}
+ m.querySelector('#cOk').onclick=()=>{CFG.resp=$('cResp').value;CFG.reg=$('cReg').value;CFG.ano=$('cAno').value;CFG.hht=$('cHht').value;CFG.usd=$('cUsd').value;saveCfg();m.remove();render();toast('Configurações salvas')}}
 function bkp(lista,nome){const b=new Blob([JSON.stringify({app:'safeseg-investigacao',v:1,gerado:new Date().toISOString(),invs:lista})],{type:'application/json'});baixar(b,nome)}
 function importar(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());const L=d.invs||(d.id?[d]:null);if(d.app!=='safeseg-investigacao'||!L)throw new Error('arquivo não é um backup deste sistema');
  const rep=L.filter(x=>INVS.find(i=>i.id===x.id)).length;if(rep&&!confirm(`${plural(rep,'investigação já existe','investigações já existem')} neste aparelho e ${rep===1?'será substituída':'serão substituídas'} pela versão do backup. Continuar?`))return;
  for(const x of L){norm(x);await DB.put(x)}INVS=await DB.all();INVS.forEach(norm);render();toast(plural(L.length,'investigação importada','investigações importadas'))}catch(e){toast('Não consegui importar: '+e.message,5000)}};f.click()}
-async function criar(o){INVS.push(o);await DB.put(o);abrir(o.id)}
+async function criar(o){norm(o);INVS.push(o);await DB.put(o);abrir(o.id)}
 
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.p||!cur)return;if(t.type==='checkbox'||t.tagName==='SELECT')return;sp(cur,t.dataset.p,t.value);dirty()});
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.p||!cur)return;sp(cur,t.dataset.p,t.type==='checkbox'?t.checked:t.value);dirty();if(t.dataset.rr||t.tagName==='SELECT'||t.type==='checkbox')rerender()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.p||!cur)return;sp(cur,t.dataset.p,t.type==='checkbox'?t.checked:t.value);if(t.dataset.p==='proc.subst'){const s=SUBST.find(x=>x[0]===t.value);if(s&&s[1])cur.proc.trc=s[1];if(s&&s[2])cur.proc.estado=s[2]}dirty();if(t.dataset.rr||t.tagName==='SELECT'||t.type==='checkbox')rerender()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.newc){e.preventDefault();addCausa(t.dataset.newc,t.value)}});
 function addCausa(k,v){v=(v||'').trim();if(!v)return;cur.ishi.c[k].push({id:uid(),t:v,st:'Hipótese',raiz:false});dirty();rerender();const el=document.querySelector(`[data-newc="${k}"]`);if(el)el.focus()}
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('ov')}});
@@ -843,10 +1139,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
  if(D.bp||D.parte){const p=D.bp||D.parte;const L=cur.vit.lesao.partes;const j=L.indexOf(p);j<0?L.push(p):L.splice(j,1);dirty();rerender();return}
  if(D.nat){const L=cur.vit.lesao.nat;const j=L.indexOf(D.nat);j<0?L.push(D.nat):L.splice(j,1);dirty();rerender();return}
  if(D.raiz){const[k,j]=D.raiz.split('.');const z=cur.ishi.c[k][+j];z.raiz=!z.raiz;if(z.raiz&&z.st==='Descartada')z.st='Hipótese';dirty();rerender();return}
- if(D['5p']){const[k,j]=D['5p'].split('.');const z=cur.ishi.c[k][+j];cur.porques.push({id:uid(),ini:z.t,cat:CATS.find(c=>c.k===k).n,p:['','','','',''],raiz:true});dirty();subAna='why';render();toast('Cadeia de 5 porquês criada a partir da causa');const ins=document.querySelectorAll('.why input');if(ins.length)ins[ins.length-5].focus();return}
+ if(D['5p']){const[k,j]=D['5p'].split('.');const z=cur.ishi.c[k][+j];cur.porques.push({id:uid(),ini:z.t,cat:cats(cur).find(c=>c.k===k).n,p:['','','','',''],raiz:true});dirty();subAna='why';render();toast('Cadeia de 5 porquês criada a partir da causa');const ins=document.querySelectorAll('.why input');if(ins.length)ins[ins.length-5].focus();return}
  if(D.addc){addCausa(D.addc,document.querySelector(`[data-newc="${D.addc}"]`).value);return}
  if(D.sugc){addCausa(D.sugc,D.v);return}
- if(D.addbar!==undefined){cur.barreiras.push({n:D.addbar,tp:'',e:'Falhou',o:''});dirty();rerender();return}
+ if(D.addbar!==undefined){cur.barreiras.push({n:D.addbar,tp:D.tp||'',lado:D.lado||'',e:'Falhou',o:''});dirty();rerender();return}
  if(D.addp){const p=cur.porques[+D.addp];p.p.push('');dirty();rerender();return}
  if(D.delp){const[j,k]=D.delp.split('.').map(Number);cur.porques[j].p.splice(k,1);dirty();rerender();return}
  if(D.hier){const a=cur.acoes[+D.hier];a.h=a.h===D.v?'':D.v;dirty();rerender();return}
@@ -858,7 +1154,18 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
  switch(a){
   case'home':await salvar();cur=null;render();scrollTo(0,0);break;
   case'nova':await criar(novaInv());break;
-  case'exemplo':await criar(exemplo());toast('Exemplo aberto. Navegue pelas etapas e gere o relatório');break;
+  case'exemplo':modal(`<h2>Abrir exemplo pronto</h2><p class="hint">Dados fictícios, para ver o sistema funcionando. Você pode excluir depois.</p><div class="grid g2" style="margin-top:10px"><button class="ib" style="justify-content:flex-start;padding:14px;text-align:left" data-a="ex1">${IC.spark}<span><b>Acidente de trabalho</b><br><span class="calc">Mão presa em esteira transportadora</span></span></button><button class="ib" style="justify-content:flex-start;padding:14px;text-align:left" data-a="ex2">${IC.spark}<span><b>Acidente de processo</b><br><span class="calc">Vazamento de amônia na sala de máquinas</span></span></button></div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="ib" data-close>Cancelar</button></div>`);break;
+  case'ex1':case'ex2':document.querySelectorAll('.modal').forEach(m=>m.remove());await criar(a==='ex1'?exemplo():exemploAmonia());toast('Exemplo aberto. Navegue pelas etapas e gere o relatório');break;
+  case'tgl':{const L=gp(cur,D.v);const j=L.indexOf(D.t);j<0?L.push(D.t):L.splice(j,1);dirty();rerender();break}
+  case'modelo':cur.ishi.modelo=D.v;dirty();rerender();break;
+  case'bowAdd':cur.bow[D.v].push({id:uid(),t:'',b:[]});dirty();rerender();break;
+  case'bowAddB':gp(cur,'bow.'+D.v).b.push({t:'',e:'Falhou'});dirty();rerender();break;
+  case'bowSug':cur.bow[D.v].push({id:uid(),t:D.t,b:[]});dirty();rerender();break;
+  case'bowImport':{const W=cur.bow,ts=temas(cur);const pv=cur.barreiras.filter(b=>b.n&&b.lado!=='Mitigação'),mt=cur.barreiras.filter(b=>b.n&&b.lado==='Mitigação');
+   if(pv.length&&!W.ameacas.length)W.ameacas.push({id:uid(),t:(ts.find(t=>t.ame)||{ame:['Causa principal do evento']}).ame[0],b:[]});if(mt.length&&!W.conseq.length)W.conseq.push({id:uid(),t:(ts.find(t=>t.con)||{con:['Consequência principal do evento']}).con[0],b:[]});
+   let n=0;const put=(arr,x)=>{if(x&&!x.b.some(y=>low(y.t)===low(arr.n))){x.b.push({t:arr.n,e:arr.e||'Falhou'});n++}};pv.forEach(b=>put(b,W.ameacas[0]));mt.forEach(b=>put(b,W.conseq[0]));
+   dirty();rerender();toast(n?plural(n,'barreira trazida','barreiras trazidas')+'. Ajuste para a ameaça ou consequência certa':'As barreiras já estão no bow-tie');break}
+  case'pngBow':try{toast('Gerando imagem…');baixar(await bowBlob(),`Bowtie_${cur.codigo}.png`);toast('Imagem do bow-tie baixada')}catch(er){toast('Não consegui gerar: '+er.message,5000)}break;
   case'cfg':cfgModal();break;
   case'bkp':bkp(INVS,`backup-investigacoes-${hoje()}.json`);toast('Backup baixado');break;
   case'imp':importar();break;
