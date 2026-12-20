@@ -505,6 +505,14 @@ const DEFAULT_COURSES = [
     "prog": "MÓDULO I – LEGISLAÇÃO E EQUIPAMENTOS\nNR-11: transporte e movimentação de materiais;\nTipos de equipamentos e componentes.\n\nMÓDULO II – SEGURANÇA E ESTABILIDADE\nCapacidade de carga e estabilidade;\nFatores de tombamento; EPIs.\n\nMÓDULO III – OPERAÇÃO\nInspeção pré-operação (checklist);\nRegras de trânsito interno.\n\nMÓDULO IV – PRÁTICA OPERACIONAL\nManobras, empilhamento e desempilhamento;\nEstacionamento seguro."
   },
   {
+    "nome": "NR 11 Transpaleteira Elétrica",
+    "ch": "8h",
+    "mod": "Presencial",
+    "valor": 250.0,
+    "validade": "conforme NR",
+    "prog": "MÓDULO I – LEGISLAÇÃO E EQUIPAMENTO\nNR-11: transporte e movimentação de materiais;\nTipos de transpaleteira e seus componentes.\n\nMÓDULO II – SEGURANÇA\nCapacidade de carga e estabilidade do palete;\nRiscos de esmagamento e atropelamento; EPIs.\n\nMÓDULO III – OPERAÇÃO\nInspeção antes do uso (checklist) e carga da bateria;\nTrânsito interno, rampas e docas.\n\nMÓDULO IV – PRÁTICA OPERACIONAL\nManobras, carga e descarga de paletes;\nEstacionamento seguro."
+  },
+  {
     "nome": "NR 11 - Transporte, Movimentação, Armazenagem e Manuseio de Materiais",
     "ch": "6h",
     "mod": "Online",
@@ -1165,10 +1173,20 @@ async function carregarCatalogoParaBusca() {
   const { db, collection, getDocs } = window.__firestore;
   try {
     const snap = await getDocs(collection(db, 'catalogoCursos'));
-    const doFirestore = snap.docs.map(d => d.data()).filter(c => c.ativo !== false);
+    const todos = snap.docs.map(d => d.data());
+    const doFirestore = todos.filter(c => c.ativo !== false);
     // se o catálogo no Firestore ainda estiver vazio (não importado), usa o
     // catálogo padrão embutido como respaldo, pra busca não ficar sem nada
-    catalogoCache = doFirestore.length > 0 ? doFirestore : DEFAULT_COURSES;
+    if (doFirestore.length === 0) {
+      catalogoCache = DEFAULT_COURSES;
+    } else {
+      // cursos padrão novos que ainda não estão no catálogo aparecem também
+      // (os que já existem, mesmo desativados, ficam como estão no catálogo)
+      const normaliza = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+      const jaExiste = new Set(todos.map(c => normaliza(c.nome)));
+      const novos = DEFAULT_COURSES.filter(c => !jaExiste.has(normaliza(c.nome)));
+      catalogoCache = doFirestore.concat(novos);
+    }
   } catch (err) {
     console.error('Erro ao carregar catálogo do Firestore, usando padrão:', err);
     catalogoCache = DEFAULT_COURSES;
