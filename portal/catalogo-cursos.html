@@ -1094,11 +1094,20 @@ const DEFAULT_COURSES = [
     'Consultoria': 'Consultoria'
   };
 
+  // NR-35 e NR-18 inicial não são vendidos online (decisão de 20/12/2026),
+  // mesmo que ainda estejam ativos no Firestore ou no eSocial Brasil
+  function foraDoOnline(c) {
+    const nome = (c.nome || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const mod = (c.mod || '').toString().toLowerCase();
+    if (mod.startsWith('presencial')) return false;
+    return /NR[ -]?35/.test(nome) || (/NR[ -]?18/.test(nome) && /INICIAL/.test(nome));
+  }
   function tabelaVigente() {
     const ativos = cursosCache.filter(c => c.ativo !== false);
-    if (cursosCache.length === 0) return DEFAULT_COURSES.slice();
+    if (cursosCache.length === 0) return DEFAULT_COURSES.filter(c => !foraDoOnline(c));
     const existe = new Set(cursosCache.map(chaveCurso));
-    return ativos.concat(DEFAULT_COURSES.filter(c => !existe.has(chaveCurso(c))));
+    return ativos.concat(DEFAULT_COURSES.filter(c => !existe.has(chaveCurso(c))))
+      .filter(c => !foraDoOnline(c));
   }
 
   function tabelaAgrupada() {

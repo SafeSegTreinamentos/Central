@@ -1188,7 +1188,13 @@ async function carregarCatalogoParaBusca() {
       const chave = c => normaliza(c.nome) + '|' + normaliza(c.mod);
       const jaExiste = new Set(todos.map(chave));
       const novos = DEFAULT_COURSES.filter(c => !jaExiste.has(chave(c)));
-      catalogoCache = doFirestore.concat(novos);
+      // NR-35 e NR-18 inicial não são vendidos online (decisão de 20/12/2026)
+      const foraDoOnline = c => {
+        const nome = normaliza(c.nome).toUpperCase();
+        if (normaliza(c.mod).startsWith('presencial')) return false;
+        return /NR[ -]?35/.test(nome) || (/NR[ -]?18/.test(nome) && /INICIAL/.test(nome));
+      };
+      catalogoCache = doFirestore.concat(novos).filter(c => !foraDoOnline(c));
     }
   } catch (err) {
     console.error('Erro ao carregar catálogo do Firestore, usando padrão:', err);
